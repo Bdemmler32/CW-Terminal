@@ -254,9 +254,20 @@ input[type=range]::-moz-range-thumb{
 .tip-title{font-size:.72rem;color:var(--amber);letter-spacing:.08em;margin-bottom:.15rem}
 .tip-text{font-size:.72rem;line-height:1.7;color:var(--text);opacity:.8}
 .abbr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,42vw),1fr));gap:5px}
-.abbr-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .6rem}
+.abbr-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .6rem;cursor:pointer;transition:all .14s;-webkit-tap-highlight-color:transparent;min-height:var(--touch-min);display:flex;flex-direction:column;justify-content:center}
+.abbr-card:active,.abbr-card:hover{border-color:var(--amber-dim);background:var(--amber-glow)}
+.abbr-card.playing{border-color:var(--amber);background:var(--amber-glow)}
 .abbr-code{font-size:.8rem;color:var(--amber);letter-spacing:.1em;margin-bottom:.12rem}
 .abbr-meaning{font-size:.65rem;color:var(--muted);line-height:1.4}
+.chart-filter-row{display:flex;gap:4px}
+.chart-filter-btn{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.32rem .65rem;cursor:pointer;transition:all .14s;-webkit-tap-highlight-color:transparent}
+.chart-filter-btn:hover{border-color:var(--amber-dim);color:var(--text)}
+.chart-filter-btn.active{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
+
+/* group header inside learn grid */
+.learn-group-hdr{grid-column:1/-1;font-size:.56rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;padding:.5rem 0 .15rem;border-top:1px solid var(--border);margin-top:.2rem}
+.learn-group-hdr:first-child{border-top:none;margin-top:0;padding-top:0}
+
 .practice-words{display:flex;flex-wrap:wrap;gap:6px}
 .practice-word{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .75rem;min-height:var(--touch-min);font-size:.72rem;letter-spacing:.1em;color:var(--text);cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent}
 .practice-word:active,.practice-word:hover{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
@@ -460,7 +471,14 @@ input[type=range]::-moz-range-thumb{
     </div>
 
     <div class="learn-panel active" id="sub-chart">
-      <div class="field-label">Tap any character to hear it</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem">
+        <div class="field-label" style="margin-bottom:0">Tap any character to hear it</div>
+        <div class="chart-filter-row">
+          <button class="chart-filter-btn active" data-filter="pattern">By Pattern</button>
+          <button class="chart-filter-btn" data-filter="alpha">A → Z</button>
+          <button class="chart-filter-btn" data-filter="morse">· − Order</button>
+        </div>
+      </div>
       <div class="learn-grid" id="learnGrid"></div>
     </div>
 
@@ -489,8 +507,8 @@ input[type=range]::-moz-range-thumb{
 
     <div class="learn-panel" id="sub-abbr">
       <div class="guide">
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">Q-Codes</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">QSL</div><div class="abbr-meaning">Acknowledge receipt</div></div><div class="abbr-card"><div class="abbr-code">QRZ</div><div class="abbr-meaning">Who is calling?</div></div><div class="abbr-card"><div class="abbr-code">QTH</div><div class="abbr-meaning">My location is…</div></div><div class="abbr-card"><div class="abbr-code">QRM</div><div class="abbr-meaning">Interference</div></div><div class="abbr-card"><div class="abbr-code">QRN</div><div class="abbr-meaning">Static noise</div></div><div class="abbr-card"><div class="abbr-code">QRP</div><div class="abbr-meaning">Low power op</div></div><div class="abbr-card"><div class="abbr-code">QSB</div><div class="abbr-meaning">Signals fading</div></div><div class="abbr-card"><div class="abbr-code">QSY</div><div class="abbr-meaning">Change frequency</div></div><div class="abbr-card"><div class="abbr-code">QSO</div><div class="abbr-meaning">Radio contact</div></div><div class="abbr-card"><div class="abbr-code">QRX</div><div class="abbr-meaning">Stand by</div></div><div class="abbr-card"><div class="abbr-code">QRO</div><div class="abbr-meaning">Increase power</div></div><div class="abbr-card"><div class="abbr-code">QTR</div><div class="abbr-meaning">The time is…</div></div></div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">CW Abbreviations</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">CQ</div><div class="abbr-meaning">General call</div></div><div class="abbr-card"><div class="abbr-code">DE</div><div class="abbr-meaning">From (sender)</div></div><div class="abbr-card"><div class="abbr-code">73</div><div class="abbr-meaning">Best regards</div></div><div class="abbr-card"><div class="abbr-code">88</div><div class="abbr-meaning">Love and kisses</div></div><div class="abbr-card"><div class="abbr-code">OM</div><div class="abbr-meaning">Male operator</div></div><div class="abbr-card"><div class="abbr-code">YL</div><div class="abbr-meaning">Female operator</div></div><div class="abbr-card"><div class="abbr-code">DX</div><div class="abbr-meaning">Distant station</div></div><div class="abbr-card"><div class="abbr-code">PSE</div><div class="abbr-meaning">Please</div></div><div class="abbr-card"><div class="abbr-code">TNX</div><div class="abbr-meaning">Thanks</div></div><div class="abbr-card"><div class="abbr-code">RST</div><div class="abbr-meaning">Signal report</div></div><div class="abbr-card"><div class="abbr-code">FB</div><div class="abbr-meaning">Fine business</div></div><div class="abbr-card"><div class="abbr-code">AGN</div><div class="abbr-meaning">Again / repeat</div></div><div class="abbr-card"><div class="abbr-code">HI</div><div class="abbr-meaning">Laughter</div></div><div class="abbr-card"><div class="abbr-code">K</div><div class="abbr-meaning">Go ahead (any)</div></div><div class="abbr-card"><div class="abbr-code">SK</div><div class="abbr-meaning">End of contact</div></div><div class="abbr-card"><div class="abbr-code">AR</div><div class="abbr-meaning">End of message</div></div><div class="abbr-card"><div class="abbr-code">SOS</div><div class="abbr-meaning">Distress signal</div></div></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">Q-Codes</span></div><div class="guide-body"><p class="guide-p" style="margin-bottom:.1rem">Tap any card to hear it transmitted.</p><div class="abbr-grid" id="qcodesGrid"></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">CW Abbreviations</span></div><div class="guide-body"><p class="guide-p" style="margin-bottom:.1rem">Tap any card to hear it transmitted.</p><div class="abbr-grid" id="cwabbrGrid"></div></div></div>
         <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">RST Report</span></div><div class="guide-body"><table class="timing-table"><thead><tr><th>Letter</th><th>Meaning</th><th>Scale</th></tr></thead><tbody><tr><td style="color:var(--amber)">R</td><td class="desc">Readability</td><td class="dur">1–5</td></tr><tr><td style="color:var(--amber)">S</td><td class="desc">Strength</td><td class="dur">1–9</td></tr><tr><td style="color:var(--amber)">T</td><td class="desc">Tone (CW)</td><td class="dur">1–9</td></tr></tbody></table><div class="callout"><strong>599</strong> — perfectly readable, extremely strong, pure tone. Most common CW report.</div></div></div>
       </div>
     </div>
@@ -969,8 +987,21 @@ let quizWord=QUIZ_WORDS[0],quizCorrect=0,quizTotal=0,quizPlaying=false,quizRevea
 const quizMorseEl=document.getElementById("quizMorse"),quizAnswerEl=document.getElementById("quizAnswer"),quizScoreEl=document.getElementById("quizScore");
 const quizRevBtn=document.getElementById("quizRevealBtn"),quizGotBtn=document.getElementById("quizGotBtn"),quizMissBtn=document.getElementById("quizMissBtn"),quizPlayBtn=document.getElementById("quizPlayBtn");
 function renderQuiz(){
-  const m=toMorse(quizWord);quizMorseEl.innerHTML="";
-  m.split("").forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;quizMorseEl.appendChild(sp);});
+  // Render each letter's morse separately so gaps between letters are visible
+  quizMorseEl.innerHTML="";
+  quizWord.toUpperCase().split("").forEach((ch,i)=>{
+    if(i>0){
+      // inter-letter gap
+      const gap=document.createElement("span");
+      gap.textContent=" ";gap.style.cssText="display:inline-block;width:.6em";
+      quizMorseEl.appendChild(gap);
+    }
+    const code=MORSE[ch]||"";
+    code.split("").forEach(sym=>{
+      const sp=document.createElement("span");sp.textContent=sym;
+      quizMorseEl.appendChild(sp);
+    });
+  });
   quizAnswerEl.textContent=quizRevealed?quizWord:"?";quizAnswerEl.style.color=quizRevealed?"var(--green)":"var(--muted)";
   quizRevBtn.style.display=quizRevealed?"none":"";quizGotBtn.style.display=quizRevealed?"":"none";quizMissBtn.style.display=quizRevealed?"":"none";
   quizScoreEl.innerHTML=`Score: <span>${quizCorrect}/${quizTotal}</span>`;
@@ -979,8 +1010,10 @@ function nextQuiz(c){if(c!==null){quizCorrect+=c?1:0;quizTotal++;}quizWord=QUIZ_
 quizPlayBtn.addEventListener("click",async()=>{
   if(quizPlaying){quizAbort&&quizAbort.abort();return;}
   quizPlaying=true;quizPlayBtn.textContent="■ Stop";quizPlayBtn.classList.remove("primary");setTx(true);
-  const ctrl=new AbortController();quizAbort=ctrl;const m=toMorse(quizWord);
-  const spans=quizMorseEl.querySelectorAll("span");
+  const ctrl=new AbortController();quizAbort=ctrl;
+  // Build morse from word letter by letter, keeping span refs aligned
+  const spans=Array.from(quizMorseEl.querySelectorAll("span")).filter(s=>s.style.width==="");
+  const m=toMorse(quizWord);
   await playMorse(m,wpm,i=>{spans.forEach(s=>s.classList.remove("sym-active"));if(spans[i])spans[i].classList.add("sym-active");},ctrl.signal);
   spans.forEach(s=>s.classList.remove("sym-active"));
   quizPlaying=false;quizPlayBtn.textContent="▶ Play";quizPlayBtn.classList.add("primary");setTx(false);
@@ -992,19 +1025,145 @@ document.getElementById("quizSkipBtn").addEventListener("click",()=>nextQuiz(nul
 // ═══════════════════════════════════════════════════
 // LEARN TAB
 // ═══════════════════════════════════════════════════
-const learnGrid=document.getElementById("learnGrid");let playingChar=null;
-Object.entries(MORSE).forEach(([char,code])=>{
+
+// ── Data: pedagogical order (By Pattern mode) ──
+const LEARN_ORDER = [
+  {group:"1 element — simplest opposites", chars:["E","T"]},
+  {group:"2 elements — all four combinations", chars:["I","M","A","N"]},
+  {group:"3 elements — dot led", chars:["S","U","R","W"]},
+  {group:"3 elements — dash led", chars:["D","K","G","O"]},
+  {group:"4 elements — dot led", chars:["H","V","F","L","P","J"]},
+  {group:"4 elements — dash led", chars:["B","X","C","Y","Z","Q"]},
+  {group:"Numbers — systematic dot→dash progression", chars:["1","2","3","4","5","6","7","8","9","0"]},
+  {group:"Punctuation", chars:[".",",","?","!","/","="]},
+];
+
+const learnGrid=document.getElementById("learnGrid");
+let playingChar=null;
+let chartFilter="pattern";
+
+// All letters+numbers+punct in one flat list for alpha/morse sorts
+const ALL_CHARS=Object.keys(MORSE);
+
+function makeCard(char){
+  const code=MORSE[char];
   const card=document.createElement("div");card.className="learn-card";
   card.innerHTML=`<div class="learn-char">${char}</div><div class="learn-code">${code}</div>`;
-  card.addEventListener("click",async()=>{if(playingChar)return;playingChar=char;card.classList.add("playing");setTx(true);await playMorse(code+" ",Math.max(wpm,15),null,null);card.classList.remove("playing");setTx(false);playingChar=null;});
-  learnGrid.appendChild(card);
+  card.addEventListener("click",async()=>{
+    if(playingChar)return;
+    playingChar=char;card.classList.add("playing");setTx(true);
+    await playMorse(code+" ",Math.max(wpm,15),null,null);
+    card.classList.remove("playing");setTx(false);playingChar=null;
+  });
+  return card;
+}
+
+function makeGroupHdr(text){
+  const hdr=document.createElement("div");
+  hdr.className="learn-group-hdr";
+  hdr.textContent=text;
+  return hdr;
+}
+
+function renderLearnGrid(){
+  learnGrid.innerHTML="";
+
+  if(chartFilter==="pattern"){
+    LEARN_ORDER.forEach(({group,chars})=>{
+      learnGrid.appendChild(makeGroupHdr(group));
+      chars.forEach(ch=>{if(MORSE[ch])learnGrid.appendChild(makeCard(ch));});
+    });
+
+  } else if(chartFilter==="alpha"){
+    // Letters A-Z, then digits 0-9, then punctuation
+    const letters=ALL_CHARS.filter(c=>/^[A-Z]$/.test(c)).sort();
+    const digits=ALL_CHARS.filter(c=>/^[0-9]$/.test(c)).sort();
+    const punct=ALL_CHARS.filter(c=>!/^[A-Z0-9]$/.test(c));
+    learnGrid.appendChild(makeGroupHdr("Letters"));
+    letters.forEach(c=>learnGrid.appendChild(makeCard(c)));
+    learnGrid.appendChild(makeGroupHdr("Numbers"));
+    digits.forEach(c=>learnGrid.appendChild(makeCard(c)));
+    learnGrid.appendChild(makeGroupHdr("Punctuation"));
+    punct.forEach(c=>learnGrid.appendChild(makeCard(c)));
+
+  } else { // morse order — sort by code string, revealing binary tree
+    // Dot < dash when comparing symbol by symbol
+    const morseSort=(a,b)=>{
+      const ca=MORSE[a],cb=MORSE[b];
+      const len=Math.min(ca.length,cb.length);
+      for(let i=0;i<len;i++){
+        if(ca[i]===cb[i])continue;
+        return ca[i]==="."?-1:1; // dot before dash
+      }
+      return ca.length-cb.length; // shorter first
+    };
+    // Group by code length so the tree levels are clear
+    const byLen={};
+    ALL_CHARS.forEach(c=>{
+      const l=MORSE[c].length;
+      if(!byLen[l])byLen[l]=[];
+      byLen[l].push(c);
+    });
+    const levelNames=["","1 element","2 elements","3 elements","4 elements","5 elements"];
+    Object.keys(byLen).sort((a,b)=>a-b).forEach(len=>{
+      const label=levelNames[+len]||`${len} elements`;
+      learnGrid.appendChild(makeGroupHdr(`${label} — dot · before dash −`));
+      byLen[len].sort(morseSort).forEach(c=>learnGrid.appendChild(makeCard(c)));
+    });
+  }
+}
+
+// Filter button wiring
+document.querySelectorAll(".chart-filter-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    chartFilter=btn.dataset.filter;
+    document.querySelectorAll(".chart-filter-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderLearnGrid();
+  });
 });
+
+renderLearnGrid();
+
+// ── Practice words ──
 const practiceWordsEl=document.getElementById("practiceWords");
 PRACTICE_WORDS.forEach(word=>{
   const el=document.createElement("div");el.className="practice-word";el.textContent=word;
   el.addEventListener("click",async()=>{if(playingChar)return;playingChar=word;setTx(true);await playMorse(toMorse(word),Math.max(wpm,12),null,null);setTx(false);playingChar=null;});
   practiceWordsEl.appendChild(el);
 });
+
+// ── Codes grids — clickable transmit buttons ──
+const QCODES=[
+  ["QSL","Acknowledge receipt"],["QRZ","Who is calling?"],["QTH","My location is…"],
+  ["QRM","Interference"],["QRN","Static noise"],["QRP","Low power op"],
+  ["QSB","Signals fading"],["QSY","Change frequency"],["QSO","Radio contact"],
+  ["QRX","Stand by"],["QRO","Increase power"],["QTR","The time is…"],
+];
+const CWABBR=[
+  ["CQ","General call"],["DE","From (sender)"],["73","Best regards"],
+  ["88","Love and kisses"],["OM","Male operator"],["YL","Female operator"],
+  ["DX","Distant station"],["PSE","Please"],["TNX","Thanks"],
+  ["RST","Signal report"],["FB","Fine business"],["AGN","Again / repeat"],
+  ["HI","Laughter"],["K","Go ahead (any)"],["KN","Go ahead (specific)"],
+  ["SK","End of contact"],["AR","End of message"],["SOS","Distress signal"],
+];
+
+function buildCodesGrid(gridEl, entries){
+  entries.forEach(([code,meaning])=>{
+    const card=document.createElement("div");card.className="abbr-card";
+    card.innerHTML=`<div class="abbr-code">${code} <span style="color:var(--muted);font-size:.6rem">▶</span></div><div class="abbr-meaning">${meaning}</div>`;
+    card.addEventListener("click",async()=>{
+      if(playingChar)return;
+      playingChar=code;card.classList.add("playing");setTx(true);
+      await playMorse(toMorse(code),Math.max(wpm,15),null,null);
+      card.classList.remove("playing");setTx(false);playingChar=null;
+    });
+    gridEl.appendChild(card);
+  });
+}
+buildCodesGrid(document.getElementById("qcodesGrid"),QCODES);
+buildCodesGrid(document.getElementById("cwabbrGrid"),CWABBR);
 
 // ── INIT ──
 renderQuiz();renderKey();
