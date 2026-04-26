@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>CW · Terminal — Morse Code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>CW · Terminal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
@@ -12,190 +12,234 @@
   --bg:#0c0e0d;--surface:#121412;--panel:#181c19;--panel2:#1e231f;
   --border:#28302a;--amber:#e8a627;--amber-dim:#6e4f18;--amber-glow:rgba(232,166,39,0.13);
   --green:#4ade80;--green-dim:#183d28;--red:#f87171;--red-dim:#3d1a1a;
-  --blue:#60a5fa;--blue-dim:#1e3a5f;
-  --muted:#485a4b;--text:#c4d6c6;
+  --blue:#60a5fa;--blue-dim:#1e3a5f;--muted:#485a4b;--text:#c4d6c6;
   --mono:'Share Tech Mono',monospace;--display:'Teko',sans-serif;
-  --r-sm:7px;--r-md:11px;--r-lg:16px;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+  /* Mobile-first touch sizes */
+  --touch-min:44px;
 }
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem 1rem 4rem}
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.055) 2px,rgba(0,0,0,0.055) 4px);pointer-events:none;z-index:9999}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--mono);
+  min-height:100vh;min-height:100dvh;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:1rem 0.75rem 5rem;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.05) 2px,rgba(0,0,0,0.05) 4px);pointer-events:none;z-index:9999}
 .app{width:100%;max-width:680px;display:flex;flex-direction:column}
 
 /* HEADER */
-.header{display:flex;align-items:center;justify-content:space-between;padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--border)}
-.logo{font-family:var(--display);font-size:2.6rem;font-weight:600;letter-spacing:0.1em;color:var(--amber);line-height:1;text-transform:uppercase}
+.header{display:flex;align-items:center;justify-content:space-between;padding-bottom:.85rem;margin-bottom:.85rem;border-bottom:1px solid var(--border)}
+.logo{font-family:var(--display);font-size:clamp(1.8rem,6vw,2.6rem);font-weight:600;letter-spacing:0.1em;color:var(--amber);line-height:1;text-transform:uppercase}
 .logo em{color:var(--muted);font-style:normal;font-weight:300}
-.signal-row{display:flex;align-items:center;gap:.45rem;font-size:.62rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
-.signal-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2.2s ease-in-out infinite;flex-shrink:0;transition:background .05s,box-shadow .05s}
+.signal-row{display:flex;align-items:center;gap:.4rem;font-size:clamp(.55rem,.55rem + .2vw,.65rem);letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.signal-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2.2s ease-in-out infinite;flex-shrink:0;transition:background .05s,box-shadow .05s}
 .signal-dot.tx{background:var(--amber);box-shadow:0 0 12px var(--amber);animation:none}
 .signal-dot.rx{background:var(--red);box-shadow:0 0 12px var(--red);animation:none}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.22}}
 
-/* NAV */
-.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:1rem}
-.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.55rem .25rem;cursor:pointer;transition:all .14s;display:flex;align-items:center;justify-content:center;gap:.25rem}
-.nav-btn:hover{background:var(--panel);color:var(--text);border-color:var(--amber-dim)}
-.nav-btn.active{background:var(--panel);color:var(--amber);border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim),inset 0 1px 0 rgba(232,166,39,.08)}
+/* NAV — scrollable row on very small screens */
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:.85rem}
+.nav-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--muted);font-family:var(--mono);font-size:clamp(.55rem,.5rem + .4vw,.65rem);
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.6rem .2rem;min-height:var(--touch-min);
+  cursor:pointer;transition:all .14s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-btn .nav-icon{font-size:.9rem}
+.nav-btn:active,.nav-btn:hover{background:var(--panel);color:var(--text);border-color:var(--amber-dim)}
+.nav-btn.active{background:var(--panel);color:var(--amber);border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim)}
 
 /* PANEL */
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;display:flex;flex-direction:column;gap:.9rem}
-.tab-content{display:none;flex-direction:column;gap:.9rem;flex:1}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem;display:flex;flex-direction:column;gap:.85rem}
+.tab-content{display:none;flex-direction:column;gap:.85rem}
 .tab-content.active{display:flex}
-.field-label{font-size:.58rem;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem}
+.field-label{font-size:.58rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:.25rem}
 
 /* INPUTS */
-.text-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:var(--mono);font-size:1rem;padding:.7rem .9rem;resize:none;outline:none;line-height:1.6;transition:border-color .14s}
+.text-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:var(--mono);font-size:1rem;padding:.75rem .85rem;resize:none;outline:none;line-height:1.6;transition:border-color .14s;-webkit-appearance:none}
 .text-input:focus{border-color:var(--amber-dim)}
 .text-input::placeholder{color:var(--muted)}
-.morse-display{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.7rem .9rem;font-size:1.25rem;letter-spacing:.28em;color:var(--amber);min-height:3.2rem;line-height:1.9;word-break:break-all}
+.morse-display{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.75rem .85rem;font-size:clamp(1rem,4vw,1.25rem);letter-spacing:.25em;color:var(--amber);min-height:3rem;line-height:1.9;word-break:break-all}
 .morse-display.dim{color:var(--muted);font-size:.7rem;letter-spacing:.14em;display:flex;align-items:center}
 .sym-active{color:#fff!important;text-shadow:0 0 8px var(--amber)}
 
 /* BUTTONS */
-.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.btn{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;padding:.48rem .9rem;cursor:pointer;transition:all .14s;user-select:none;white-space:nowrap}
-.btn:hover:not(:disabled){border-color:var(--amber-dim);color:var(--amber)}
+.btn-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.btn{
+  background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--muted);font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;
+  text-transform:uppercase;padding:.55rem 1rem;min-height:var(--touch-min);
+  cursor:pointer;transition:all .14s;user-select:none;white-space:nowrap;
+  display:inline-flex;align-items:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active,.btn:hover:not(:disabled){border-color:var(--amber-dim);color:var(--amber)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .btn.primary{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
-.btn.primary:hover:not(:disabled){background:rgba(232,166,39,.22)}
+.btn.primary:active,.btn.primary:hover:not(:disabled){background:rgba(232,166,39,.22)}
 .btn.success{border-color:var(--green-dim);color:var(--green);background:rgba(74,222,128,.06)}
-.btn.success:hover{background:rgba(74,222,128,.14)}
 .btn.danger{border-color:var(--red-dim);color:var(--red);background:rgba(248,113,113,.06)}
-.btn.danger:hover{background:rgba(248,113,113,.14)}
 
-/* SPEED */
-.speed-row{display:flex;align-items:center;gap:.75rem}
-.speed-label{font-size:.62rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+/* RANGE SLIDERS — big touch targets */
+.speed-row{display:flex;align-items:center;gap:.7rem}
+.speed-label{font-size:.62rem;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .speed-val{color:var(--amber);font-size:.72rem;min-width:3.8rem;text-align:right}
-input[type=range]{-webkit-appearance:none;flex:1;height:2px;background:var(--border);outline:none;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--amber);border-radius:50%;cursor:pointer;box-shadow:0 0 5px rgba(232,166,39,.4)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  flex:1;height:4px;background:var(--border);outline:none;border-radius:2px;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;
+  background:var(--amber);border-radius:50%;cursor:pointer;
+  box-shadow:0 0 6px rgba(232,166,39,.5);
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border:none;
+  background:var(--amber);border-radius:50%;cursor:pointer;
+}
 
 /* KEY TAB */
-.key-decoded{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.6rem .9rem;font-family:var(--display);font-size:2rem;font-weight:500;letter-spacing:.18em;color:var(--text);min-height:3.2rem;word-break:break-all;line-height:1.4}
+.key-decoded{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.65rem .85rem;font-family:var(--display);font-size:clamp(1.6rem,6vw,2rem);font-weight:500;letter-spacing:.15em;color:var(--text);min-height:3rem;word-break:break-all;line-height:1.4}
 .key-decoded .pending{color:var(--amber);opacity:.7}
-.key-tape{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.7rem .9rem;min-height:2.8rem;font-size:1.15rem;letter-spacing:.25em;color:var(--amber);word-break:break-all;line-height:1.7}
+.key-tape{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.7rem .85rem;min-height:2.6rem;font-size:clamp(.95rem,3.5vw,1.15rem);letter-spacing:.2em;color:var(--amber);word-break:break-all;line-height:1.7}
 .key-tape.dim{color:var(--muted);font-size:.68rem;letter-spacing:.14em;display:flex;align-items:center}
-.key-center{display:flex;flex-direction:column;align-items:center;gap:.9rem;flex:1;justify-content:center;padding:.5rem 0}
-.key-btn{width:210px;height:90px;border-radius:45px;border:2.5px solid var(--amber-dim);background:radial-gradient(ellipse at 42% 34%,#28200e,#131108);box-shadow:0 7px 0 #060604,0 9px 22px rgba(0,0,0,.75),inset 0 1px 0 rgba(232,166,39,.1);cursor:pointer;transition:transform .06s ease,box-shadow .06s ease,border-color .06s ease,background .06s ease;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.72rem;letter-spacing:.25em;color:var(--amber-dim);text-transform:uppercase;user-select:none;-webkit-user-select:none;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+.key-center{display:flex;flex-direction:column;align-items:center;gap:1rem;justify-content:center;padding:.75rem 0}
+.key-btn{
+  width:min(220px,70vw);height:min(100px,26vw);
+  border-radius:60px;
+  border:2.5px solid var(--amber-dim);
+  background:radial-gradient(ellipse at 42% 34%,#28200e,#131108);
+  box-shadow:0 7px 0 #060604,0 9px 22px rgba(0,0,0,.75),inset 0 1px 0 rgba(232,166,39,.1);
+  cursor:pointer;
+  transition:transform .06s ease,box-shadow .06s ease,border-color .06s ease,background .06s ease;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.25em;color:var(--amber-dim);
+  text-transform:uppercase;user-select:none;-webkit-user-select:none;
+  touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;
+}
 .key-btn.pressed{transform:translateY(6px);box-shadow:0 1px 0 #060604,0 2px 6px rgba(0,0,0,.75),inset 0 2px 6px rgba(0,0,0,.5);background:radial-gradient(ellipse at 42% 34%,#3a2c0e,#1c1608);border-color:var(--amber);color:var(--amber)}
-.key-hint{font-size:.57rem;letter-spacing:.17em;color:var(--muted);text-transform:uppercase;text-align:center;line-height:2}
+.key-hint{font-size:.6rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:center;line-height:2}
 .key-actions{display:flex;gap:.5rem;justify-content:space-between;align-items:center}
 .key-actions-right{display:flex;gap:.5rem}
 .key-char-count{font-size:.58rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 
 /* TEST TAB */
-.quiz-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:1.25rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;flex:1}
+.quiz-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:1.1rem .85rem;display:flex;flex-direction:column;align-items:center;gap:.85rem}
 .quiz-label{font-size:.58rem;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
-.quiz-morse{font-size:1.5rem;letter-spacing:.3em;color:var(--amber);text-align:center;line-height:1.9;min-height:3.5rem;display:flex;align-items:center;flex-wrap:wrap;justify-content:center}
-.quiz-answer{font-family:var(--display);font-size:3.2rem;font-weight:500;letter-spacing:.2em;color:var(--green);min-height:4rem;display:flex;align-items:center}
+.quiz-morse{font-size:clamp(1.2rem,5vw,1.5rem);letter-spacing:.25em;color:var(--amber);text-align:center;line-height:1.9;min-height:3rem;display:flex;align-items:center;flex-wrap:wrap;justify-content:center}
+.quiz-answer{font-family:var(--display);font-size:clamp(2.4rem,8vw,3.2rem);font-weight:500;letter-spacing:.2em;color:var(--green);min-height:3.5rem;display:flex;align-items:center}
 .quiz-score{font-size:.62rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
 .quiz-score span{color:var(--green)}
 
 /* DECODE TAB */
 .decode-source-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.source-btn{padding:.65rem .3rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--muted);font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .14s;display:flex;flex-direction:column;align-items:center;gap:.3rem}
-.source-btn:hover{border-color:var(--amber-dim);color:var(--text)}
+.source-btn{
+  padding:.75rem .3rem;border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--bg);color:var(--muted);font-family:var(--mono);
+  font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:all .14s;
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;
+  min-height:var(--touch-min);-webkit-tap-highlight-color:transparent;
+}
+.source-btn:active,.source-btn:hover{border-color:var(--amber-dim);color:var(--text)}
 .source-btn.active{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
-.source-icon{font-size:1.3rem}
+.source-icon{font-size:1.4rem}
 
-/* Signal meter */
-.meter-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;height:56px;position:relative}
+.meter-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;height:60px;position:relative}
 #signalCanvas{display:block;width:100%;height:100%}
-.meter-label{position:absolute;top:4px;left:8px;font-size:.55rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;pointer-events:none}
-.meter-thresh{position:absolute;top:0;bottom:0;width:1px;background:var(--amber-dim);pointer-events:none;transition:left .1s}
+.meter-label{position:absolute;top:4px;left:8px;font-size:.55rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;pointer-events:none}
 
-/* Signal bar (on/off indicator) */
 .signal-bar-wrap{display:flex;align-items:center;gap:.6rem}
-.signal-bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
-.signal-bar-fill{height:100%;width:0%;background:var(--muted);border-radius:4px;transition:width .04s,background .04s}
+.signal-bar-track{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.signal-bar-fill{height:100%;width:0%;background:var(--muted);border-radius:5px;transition:width .04s,background .04s}
 .signal-bar-fill.on{background:var(--amber)}
-.signal-bar-label{font-size:.6rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;min-width:3rem;text-align:right}
+.signal-bar-label{font-size:.6rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;min-width:3.5rem;text-align:right}
 
-/* Camera preview */
+/* Camera */
 .camera-wrap{position:relative;background:#000;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;aspect-ratio:16/9;display:none}
 .camera-wrap.visible{display:block}
 #cameraVideo{width:100%;height:100%;object-fit:cover;display:block}
 .camera-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.camera-reticle{width:80px;height:80px;border:2px solid var(--amber);border-radius:50%;opacity:.6}
-.camera-lux{position:absolute;bottom:6px;right:8px;font-size:.6rem;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+.camera-reticle{width:72px;height:72px;border:2px solid var(--amber);border-radius:50%;opacity:.65}
+.camera-lux{position:absolute;bottom:6px;right:8px;font-size:.6rem;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;background:rgba(0,0,0,.5);padding:.1rem .35rem;border-radius:3px}
 #camCanvas{display:none}
 
 /* File upload */
-.upload-zone{border:1px dashed var(--border);border-radius:var(--r-sm);padding:1.25rem;text-align:center;cursor:pointer;transition:all .14s;display:none;flex-direction:column;align-items:center;gap:.4rem}
+.upload-zone{border:1px dashed var(--border);border-radius:var(--r-sm);padding:1.25rem .75rem;text-align:center;cursor:pointer;transition:all .14s;display:none;flex-direction:column;align-items:center;gap:.4rem;min-height:var(--touch-min)}
 .upload-zone.visible{display:flex}
-.upload-zone:hover{border-color:var(--amber-dim);background:var(--amber-glow)}
+.upload-zone:active,.upload-zone:hover{border-color:var(--amber-dim);background:var(--amber-glow)}
 .upload-zone.has-file{border-color:var(--amber-dim);border-style:solid}
 .upload-icon{font-size:1.6rem;color:var(--muted)}
-.upload-label{font-size:.65rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.upload-label{font-size:.65rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
 .upload-name{font-size:.72rem;color:var(--amber)}
 #fileInput{display:none}
 
-/* Calibration bar */
-.calibration-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;position:relative}
-.calibration-fill{height:100%;background:var(--green);width:0%;transition:width .05s}
 .calibration-row{display:flex;align-items:center;gap:.6rem}
-.calibration-label{font-size:.6rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.calibration-label{font-size:.6rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.calibration-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.calibration-fill{height:100%;background:var(--green);width:0%;transition:width .05s}
 
-/* Sensitivity */
-.sens-row{display:flex;align-items:center;gap:.75rem}
-.sens-label{font-size:.62rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
-.sens-val{color:var(--amber);font-size:.72rem;min-width:2rem;text-align:right}
+.sens-row{display:flex;align-items:center;gap:.7rem}
+.sens-label{font-size:.62rem;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.sens-val{color:var(--amber);font-size:.72rem;min-width:1.5rem;text-align:right}
 
-/* Decoded output */
-.decode-tape{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.55rem .8rem;font-size:1rem;letter-spacing:.22em;color:var(--amber);min-height:2.4rem;line-height:1.7;word-break:break-all}
+.decode-tape{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.6rem .85rem;font-size:clamp(.9rem,3.5vw,1rem);letter-spacing:.2em;color:var(--amber);min-height:2.4rem;line-height:1.7;word-break:break-all}
 .decode-tape.dim{color:var(--muted);font-size:.68rem;letter-spacing:.14em;display:flex;align-items:center}
-.decode-text{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.6rem .9rem;font-family:var(--display);font-size:2rem;font-weight:500;letter-spacing:.18em;color:var(--text);min-height:3rem;word-break:break-all;line-height:1.4}
+.decode-text{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.65rem .85rem;font-family:var(--display);font-size:clamp(1.6rem,6vw,2rem);font-weight:500;letter-spacing:.15em;color:var(--text);min-height:2.8rem;word-break:break-all;line-height:1.4}
 .decode-text.dim{font-size:.9rem;font-family:var(--mono);color:var(--muted);letter-spacing:.1em;display:flex;align-items:center}
 
-/* Status */
-.decode-status{display:flex;align-items:center;gap:.5rem;font-size:.6rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
-.decode-status-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:all .1s}
+.decode-status{display:flex;align-items:center;gap:.5rem;font-size:.6rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.decode-status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:all .1s}
 .decode-status-dot.listening{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink .9s ease-in-out infinite}
 .decode-status-dot.signal{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:none}
 .decode-status-dot.calibrating{background:var(--blue);box-shadow:0 0 8px var(--blue);animation:blink .4s ease-in-out infinite}
 
-/* Timing info */
 .timing-pills{display:flex;gap:5px;flex-wrap:wrap}
-.timing-pill{font-size:.58rem;letter-spacing:.1em;color:var(--muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:.12rem .5rem}
+.timing-pill{font-size:.58rem;letter-spacing:.1em;color:var(--muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:.15rem .5rem}
 .timing-pill span{color:var(--amber)}
 
-/* HTTPS notice */
-.https-notice{background:rgba(96,165,250,.06);border:1px solid var(--blue-dim);border-radius:var(--r-sm);padding:.6rem .8rem;font-size:.68rem;line-height:1.7;color:var(--text);opacity:.85;display:none}
+.https-notice{background:rgba(96,165,250,.06);border:1px solid var(--blue-dim);border-radius:var(--r-sm);padding:.6rem .8rem;font-size:.68rem;line-height:1.7;color:var(--text);display:none}
 .https-notice.visible{display:block}
 .https-notice strong{color:var(--blue)}
 
 /* LEARN */
 .learn-subtabs{display:flex;gap:4px;margin-bottom:.2rem;flex-wrap:wrap}
-.learn-sub-btn{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:.38rem .75rem;cursor:pointer;transition:all .14s}
-.learn-sub-btn:hover{border-color:var(--amber-dim);color:var(--text)}
+.learn-sub-btn{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:.45rem .75rem;min-height:var(--touch-min);cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.learn-sub-btn:active,.learn-sub-btn:hover{border-color:var(--amber-dim);color:var(--text)}
 .learn-sub-btn.active{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
 .learn-panel{display:none;flex-direction:column;gap:.8rem}
 .learn-panel.active{display:flex}
-.learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
-.learn-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.5rem .2rem;text-align:center;cursor:pointer;transition:all .14s}
-.learn-card:hover{border-color:var(--amber-dim);background:var(--amber-glow)}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(60px,15vw,76px),1fr));gap:5px}
+.learn-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.55rem .2rem;text-align:center;cursor:pointer;transition:all .14s;min-height:var(--touch-min);display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.learn-card:active,.learn-card:hover{border-color:var(--amber-dim);background:var(--amber-glow)}
 .learn-card.playing{border-color:var(--amber);background:var(--amber-glow)}
 .learn-char{font-family:var(--display);font-size:1.5rem;font-weight:500;color:var(--text);line-height:1;margin-bottom:.15rem}
 .learn-code{font-size:.65rem;letter-spacing:.1em;color:var(--amber)}
-.guide{display:flex;flex-direction:column;gap:1.5rem}
+
+.guide{display:flex;flex-direction:column;gap:1.25rem}
 .guide-section{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
-.guide-section-header{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.guide-section-header{display:flex;align-items:center;gap:.6rem;padding:.7rem .85rem;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
 .guide-section-icon{color:var(--amber);font-size:.9rem}
 .guide-section-title{font-family:var(--display);font-size:1.1rem;font-weight:500;color:var(--text);letter-spacing:.1em;text-transform:uppercase}
-.guide-body{padding:.9rem;display:flex;flex-direction:column;gap:.75rem}
+.guide-body{padding:.85rem;display:flex;flex-direction:column;gap:.7rem}
 .guide-p{font-size:.78rem;line-height:1.85;color:var(--text);opacity:.85}
 .guide-p strong{color:var(--amber);font-weight:normal}
 .timing-table{width:100%;border-collapse:collapse;font-size:.72rem}
-.timing-table th{text-align:left;font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:.4rem .6rem;border-bottom:1px solid var(--border)}
-.timing-table td{padding:.45rem .6rem;border-bottom:1px solid rgba(40,48,42,.6);vertical-align:middle}
+.timing-table th{text-align:left;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:.4rem .55rem;border-bottom:1px solid var(--border)}
+.timing-table td{padding:.45rem .55rem;border-bottom:1px solid rgba(40,48,42,.6);vertical-align:middle}
 .timing-table tr:last-child td{border-bottom:none}
 .timing-table .sym{color:var(--amber);letter-spacing:.2em;font-size:1rem}
 .timing-table .dur{color:var(--green)}
 .timing-table .desc{color:var(--muted);font-size:.68rem}
 .timing-bar-row{display:flex;flex-direction:column;gap:.5rem}
 .timing-bar-item{display:flex;align-items:center;gap:.6rem}
-.timing-bar-name{font-size:.62rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;width:4.5rem;flex-shrink:0}
+.timing-bar-name{font-size:.62rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;width:4.5rem;flex-shrink:0}
 .timing-bar-track{flex:1;height:10px;background:var(--border);border-radius:3px;overflow:hidden}
 .timing-bar-fill{height:100%;border-radius:3px}
 .timing-bar-fill.dot{background:var(--amber);width:14.2%}
@@ -205,26 +249,32 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .timing-bar-fill.word-gap{background:var(--muted);opacity:.5;width:100%}
 .timing-bar-val{font-size:.6rem;color:var(--muted);width:3rem;text-align:right;flex-shrink:0}
 .tips-list{display:flex;flex-direction:column;gap:.6rem}
-.tip-item{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem .6rem;border-radius:var(--r-sm);background:rgba(255,255,255,.02);border:1px solid transparent;transition:border-color .14s}
-.tip-item:hover{border-color:var(--border)}
+.tip-item{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem;border-radius:var(--r-sm);background:rgba(255,255,255,.02);border:1px solid transparent}
 .tip-num{font-family:var(--display);font-size:1.3rem;font-weight:600;color:var(--amber-dim);line-height:1;flex-shrink:0;width:1.5rem;text-align:center;margin-top:.1rem}
-.tip-body{display:flex;flex-direction:column;gap:.2rem}
-.tip-title{font-size:.72rem;color:var(--amber);letter-spacing:.08em;margin-bottom:.1rem}
+.tip-title{font-size:.72rem;color:var(--amber);letter-spacing:.08em;margin-bottom:.15rem}
 .tip-text{font-size:.72rem;line-height:1.7;color:var(--text);opacity:.8}
-.abbr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:5px}
+.abbr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,42vw),1fr));gap:5px}
 .abbr-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .6rem}
-.abbr-code{font-size:.8rem;color:var(--amber);letter-spacing:.1em;margin-bottom:.15rem}
+.abbr-code{font-size:.8rem;color:var(--amber);letter-spacing:.1em;margin-bottom:.12rem}
 .abbr-meaning{font-size:.65rem;color:var(--muted);line-height:1.4}
-.practice-words{display:flex;flex-wrap:wrap;gap:5px}
-.practice-word{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.35rem .65rem;font-size:.72rem;letter-spacing:.1em;color:var(--text);cursor:pointer;transition:all .14s}
-.practice-word:hover{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
+.practice-words{display:flex;flex-wrap:wrap;gap:6px}
+.practice-word{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:.45rem .75rem;min-height:var(--touch-min);font-size:.72rem;letter-spacing:.1em;color:var(--text);cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.practice-word:active,.practice-word:hover{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow)}
 .callout{border-left:3px solid var(--amber-dim);padding:.6rem .8rem;background:rgba(232,166,39,.04);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:.72rem;line-height:1.75;color:var(--text);opacity:.9}
 .callout strong{color:var(--amber)}
 
 /* FOOTER */
-.footer{margin-top:1rem;padding-top:.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.footer-text{font-size:.58rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
-.wpm-pill{font-size:.58rem;letter-spacing:.14em;color:var(--green);border:1px solid var(--green-dim);border-radius:var(--r-sm);padding:.12rem .5rem}
+.footer{margin-top:.85rem;padding-top:.65rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.footer-text{font-size:.58rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.wpm-pill{font-size:.58rem;letter-spacing:.12em;color:var(--green);border:1px solid var(--green-dim);border-radius:var(--r-sm);padding:.12rem .5rem}
+
+/* Mobile-specific overrides */
+@media(max-width:400px){
+  body{padding:.75rem .6rem 5rem}
+  .panel{padding:.85rem}
+  .nav-btn{font-size:.52rem;padding:.5rem .15rem}
+  .btn{font-size:.64rem;padding:.5rem .75rem}
+}
 </style>
 </head>
 <body>
@@ -239,11 +289,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 </div>
 
 <div class="nav">
-  <button class="nav-btn active" data-tab="encode">⟶ Encode</button>
-  <button class="nav-btn" data-tab="key">● Key</button>
-  <button class="nav-btn" data-tab="decode">⬇ Decode</button>
-  <button class="nav-btn" data-tab="test">⟵ Test</button>
-  <button class="nav-btn" data-tab="learn">◈ Learn</button>
+  <button class="nav-btn active" data-tab="encode"><span class="nav-icon">⟶</span>Encode</button>
+  <button class="nav-btn" data-tab="key"><span class="nav-icon">●</span>Key</button>
+  <button class="nav-btn" data-tab="decode"><span class="nav-icon">⬇</span>Decode</button>
+  <button class="nav-btn" data-tab="test"><span class="nav-icon">⟵</span>Test</button>
+  <button class="nav-btn" data-tab="learn"><span class="nav-icon">◈</span>Learn</button>
 </div>
 
 <div class="panel">
@@ -266,7 +316,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
     <div class="btn-row">
       <button class="btn primary" id="transmitBtn">▶ Transmit</button>
       <button class="btn" id="clearEncodeBtn">Clear</button>
-      <button class="btn" id="copyMorseBtn">Copy Morse</button>
+      <button class="btn" id="copyMorseBtn">Copy</button>
     </div>
   </div>
 
@@ -282,7 +332,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
     </div>
     <div class="key-center">
       <button class="key-btn" id="keyBtn">KEY</button>
-      <div class="key-hint">Hold · short = dot (·) · long = dash (−)<br>Pause between letters · longer pause = word space<br>Spacebar works too</div>
+      <div class="key-hint">
+        Hold · short = dot · long = dash<br>
+        Pause = new letter · long pause = new word<br>
+        Spacebar works on desktop
+      </div>
     </div>
     <div class="key-actions">
       <span class="key-char-count" id="keyCharCount"></span>
@@ -295,78 +349,64 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 
   <!-- DECODE -->
   <div class="tab-content" id="tab-decode">
-
     <div>
       <div class="field-label">Input source</div>
       <div class="decode-source-row">
-        <button class="source-btn active" id="srcMic"><span class="source-icon">🎙</span>Microphone</button>
+        <button class="source-btn active" id="srcMic"><span class="source-icon">🎙</span>Mic</button>
         <button class="source-btn" id="srcCam"><span class="source-icon">📷</span>Camera</button>
-        <button class="source-btn" id="srcFile"><span class="source-icon">📁</span>Audio File</button>
+        <button class="source-btn" id="srcFile"><span class="source-icon">📁</span>File</button>
       </div>
     </div>
 
-    <!-- HTTPS notice for camera -->
     <div class="https-notice" id="httpsNotice">
-      <strong>Note:</strong> Camera access requires a secure context (HTTPS or localhost).
-      If you opened this file directly from disk, serve it via a local server or use the Microphone source instead.
+      <strong>Note:</strong> Camera needs HTTPS or localhost. If opened from disk (file://), use Mic instead.
     </div>
 
-    <!-- Camera preview -->
     <div class="camera-wrap" id="cameraWrap">
       <video id="cameraVideo" autoplay muted playsinline></video>
       <canvas id="camCanvas"></canvas>
       <div class="camera-overlay"><div class="camera-reticle"></div></div>
-      <div class="camera-lux" id="cameraLux">— lux</div>
+      <div class="camera-lux" id="cameraLux">—</div>
     </div>
 
-    <!-- File upload -->
     <div class="upload-zone" id="uploadZone">
       <div class="upload-icon">⬆</div>
-      <div class="upload-label">Click or drag an audio file here</div>
+      <div class="upload-label">Tap to upload · or drag &amp; drop</div>
       <div class="upload-label">MP3 · WAV · OGG · FLAC</div>
       <div class="upload-name" id="uploadName" style="display:none"></div>
     </div>
     <input type="file" id="fileInput" accept="audio/*"/>
 
-    <!-- Signal meter (scrolling energy history) -->
     <div>
-      <div class="field-label">Signal energy — broadband RMS</div>
+      <div class="field-label">Signal energy</div>
       <div class="meter-wrap">
         <canvas id="signalCanvas"></canvas>
-        <div class="meter-label" id="meterLabel">Calibrating…</div>
-        <div class="meter-thresh" id="meterThresh" style="left:0%"></div>
+        <div class="meter-label" id="meterLabel">Idle</div>
       </div>
     </div>
 
-    <!-- On/Off bar -->
     <div class="signal-bar-wrap">
-      <div class="signal-bar-track">
-        <div class="signal-bar-fill" id="signalBarFill"></div>
-      </div>
+      <div class="signal-bar-track"><div class="signal-bar-fill" id="signalBarFill"></div></div>
       <div class="signal-bar-label" id="signalBarLabel">—</div>
     </div>
 
-    <!-- Calibration progress -->
     <div class="calibration-row" id="calibRow" style="display:none">
-      <span class="calibration-label">Calibrating noise floor</span>
-      <div class="calibration-bar" style="flex:1"><div class="calibration-fill" id="calibFill"></div></div>
+      <span class="calibration-label">Calibrating</span>
+      <div class="calibration-bar"><div class="calibration-fill" id="calibFill"></div></div>
     </div>
 
-    <!-- Sensitivity -->
     <div class="sens-row">
       <span class="sens-label">Sensitivity</span>
       <input type="range" id="sensitivitySlider" min="1" max="9" value="5"/>
-      <span class="sens-val" id="sensitivityVal">5</span>
+      <span class="sens-val" id="sensitivityValEl">5</span>
     </div>
 
-    <!-- Live timing stats -->
-    <div class="timing-pills" id="timingPills">
-      <div class="timing-pill">dot est <span id="pillDot">—</span></div>
-      <div class="timing-pill">dash est <span id="pillDash">—</span></div>
-      <div class="timing-pill">wpm est <span id="pillWpm">—</span></div>
+    <div class="timing-pills">
+      <div class="timing-pill">dot <span id="pillDot">—</span></div>
+      <div class="timing-pill">dash <span id="pillDash">—</span></div>
+      <div class="timing-pill">~wpm <span id="pillWpm">—</span></div>
     </div>
 
-    <!-- Output -->
     <div>
       <div class="field-label">Tape</div>
       <div class="decode-tape dim" id="decodeTape">— signal tape appears here —</div>
@@ -376,18 +416,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
       <div class="decode-text dim" id="decodeText">— awaiting signal —</div>
     </div>
 
-    <!-- Controls -->
-    <div class="btn-row" style="justify-content:space-between;align-items:center">
+    <div class="btn-row" style="justify-content:space-between">
       <div class="decode-status">
         <div class="decode-status-dot" id="decodeStatusDot"></div>
         <span id="decodeStatusLabel">Idle</span>
       </div>
-      <div style="display:flex;gap:.5rem">
+      <div style="display:flex;gap:.45rem">
         <button class="btn" id="decodeClearBtn">Clear</button>
         <button class="btn primary" id="decodeStartBtn">▶ Start</button>
       </div>
     </div>
-
   </div>
 
   <!-- TEST -->
@@ -418,38 +456,42 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
       <button class="learn-sub-btn active" data-sub="chart">Chart</button>
       <button class="learn-sub-btn" data-sub="guide">Guide</button>
       <button class="learn-sub-btn" data-sub="tips">Tips</button>
-      <button class="learn-sub-btn" data-sub="abbr">Common Codes</button>
+      <button class="learn-sub-btn" data-sub="abbr">Codes</button>
     </div>
+
     <div class="learn-panel active" id="sub-chart">
-      <div class="field-label">Click any character to hear it</div>
+      <div class="field-label">Tap any character to hear it</div>
       <div class="learn-grid" id="learnGrid"></div>
     </div>
+
     <div class="learn-panel" id="sub-guide">
       <div class="guide">
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">What is Morse Code?</span></div><div class="guide-body"><p class="guide-p">Morse code encodes text using <strong>dots (·)</strong> and <strong>dashes (−)</strong>, developed in the 1830s by Samuel Morse and Alfred Vail. Each letter, digit, and punctuation mark has a unique rhythm pattern.</p><p class="guide-p">In amateur radio, Morse code transmitted by continuous wave is called <strong>CW</strong>. It remains in active use today for its ability to cut through noise that defeats voice communications.</p><div class="callout"><strong>Did you know?</strong> A skilled CW operator can converse at 20–30 WPM. The world record for receiving Morse is over 75 WPM.</div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">The Timing System</span></div><div class="guide-body"><p class="guide-p">Everything is built on the <strong>dot</strong> — one unit of time. At 15 WPM, one unit ≈ 80 ms.</p><table class="timing-table"><thead><tr><th>Element</th><th>Duration</th><th>Description</th></tr></thead><tbody><tr><td class="sym">·</td><td class="dur">1 unit</td><td class="desc">Dot</td></tr><tr><td class="sym">−</td><td class="dur">3 units</td><td class="desc">Dash</td></tr><tr><td class="sym" style="letter-spacing:0">·−</td><td class="dur">1 unit</td><td class="desc">Gap within a letter</td></tr><tr><td class="sym" style="letter-spacing:0"> </td><td class="dur">3 units</td><td class="desc">Gap between letters</td></tr><tr><td class="sym" style="letter-spacing:0">&nbsp;</td><td class="dur">7 units</td><td class="desc">Gap between words</td></tr></tbody></table><div class="timing-bar-row"><div class="timing-bar-item"><span class="timing-bar-name">Dot</span><div class="timing-bar-track"><div class="timing-bar-fill dot"></div></div><span class="timing-bar-val">80 ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Dash</span><div class="timing-bar-track"><div class="timing-bar-fill dash"></div></div><span class="timing-bar-val">240 ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Elem gap</span><div class="timing-bar-track"><div class="timing-bar-fill elem-gap"></div></div><span class="timing-bar-val">80 ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Letter gap</span><div class="timing-bar-track"><div class="timing-bar-fill letter-gap"></div></div><span class="timing-bar-val">240 ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Word gap</span><div class="timing-bar-track"><div class="timing-bar-fill word-gap"></div></div><span class="timing-bar-val">560 ms</span></div></div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">The Koch Method</span></div><div class="guide-body"><p class="guide-p">Learn at your target speed from day one, starting with only two characters: <strong>K</strong> and <strong>M</strong>. Add the next character once you hit 90% accuracy.</p><div class="callout"><strong>The golden rule:</strong> Never learn at a slow speed. Starting at 5 WPM means relearning at 15 WPM later. Start at 15–20 WPM from day one.</div><p class="guide-p"><strong>Koch sequence:</strong> K M R S U A P T L O W I . N J E F 0 Y V G 5 / Q Z 9 H 3 8 B ? 4 2 7 C 1 6 X</p></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◎</span><span class="guide-section-title">Farnsworth Timing</span></div><div class="guide-body"><p class="guide-p">Send characters at full speed (e.g. 20 WPM) but stretch the gaps between letters and words. Start at <strong>20 WPM character / 5 WPM effective</strong> and tighten the gaps as you improve.</p></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">What is Morse Code?</span></div><div class="guide-body"><p class="guide-p">Morse code encodes text using <strong>dots (·)</strong> and <strong>dashes (−)</strong>, developed in the 1830s by Samuel Morse and Alfred Vail. Each character has a unique rhythm pattern.</p><p class="guide-p">In amateur radio, Morse transmitted by continuous wave is called <strong>CW</strong>. It cuts through noise that defeats voice communications — still actively used worldwide.</p><div class="callout"><strong>Did you know?</strong> A skilled operator converses at 20–30 WPM. The world record for receiving Morse is over 75 WPM.</div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">The Timing System</span></div><div class="guide-body"><p class="guide-p">Everything is built on the <strong>dot</strong> — one unit of time. At 15 WPM, one unit ≈ 80 ms.</p><table class="timing-table"><thead><tr><th>Element</th><th>Duration</th><th>Description</th></tr></thead><tbody><tr><td class="sym">·</td><td class="dur">1 unit</td><td class="desc">Dot</td></tr><tr><td class="sym">−</td><td class="dur">3 units</td><td class="desc">Dash</td></tr><tr><td style="letter-spacing:0" class="sym">·−</td><td class="dur">1 unit</td><td class="desc">Gap within letter</td></tr><tr><td class="sym"> </td><td class="dur">3 units</td><td class="desc">Gap between letters</td></tr><tr><td class="sym">&nbsp;</td><td class="dur">7 units</td><td class="desc">Gap between words</td></tr></tbody></table><div class="timing-bar-row"><div class="timing-bar-item"><span class="timing-bar-name">Dot</span><div class="timing-bar-track"><div class="timing-bar-fill dot"></div></div><span class="timing-bar-val">80ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Dash</span><div class="timing-bar-track"><div class="timing-bar-fill dash"></div></div><span class="timing-bar-val">240ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Elem gap</span><div class="timing-bar-track"><div class="timing-bar-fill elem-gap"></div></div><span class="timing-bar-val">80ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Letter gap</span><div class="timing-bar-track"><div class="timing-bar-fill letter-gap"></div></div><span class="timing-bar-val">240ms</span></div><div class="timing-bar-item"><span class="timing-bar-name">Word gap</span><div class="timing-bar-track"><div class="timing-bar-fill word-gap"></div></div><span class="timing-bar-val">560ms</span></div></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">The Koch Method</span></div><div class="guide-body"><div class="callout"><strong>Golden rule:</strong> Never learn at a slow speed. Start at 15–20 WPM from day one with just 2 characters: K and M.</div><p class="guide-p"><strong>Koch sequence:</strong> K M R S U A P T L O W I . N J E F 0 Y V G 5 / Q Z 9 H 3 8 B ? 4 2 7 C 1 6 X</p></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◎</span><span class="guide-section-title">Farnsworth Timing</span></div><div class="guide-body"><p class="guide-p">Send characters at full speed (e.g. 20 WPM) but stretch the gaps between letters and words. Start at <strong>20 WPM character / 5 WPM effective</strong> and tighten as you improve.</p></div></div>
       </div>
     </div>
+
     <div class="learn-panel" id="sub-tips">
       <div class="guide">
         <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">★</span><span class="guide-section-title">Best Practices</span></div><div class="guide-body"><div class="tips-list">
-          <div class="tip-item"><div class="tip-num">1</div><div class="tip-body"><div class="tip-title">Learn by sound, not by sight</div><div class="tip-text">Recognize each character as a sound pattern, like a spoken word. Close your eyes and listen — don't decode visually from dot-dash charts.</div></div></div>
-          <div class="tip-item"><div class="tip-num">2</div><div class="tip-body"><div class="tip-title">Never spell out dit-dah in your head</div><div class="tip-text">Hear the rhythm as a single unit. Experienced operators hear an entire letter, not its components. Respond immediately without analysis.</div></div></div>
-          <div class="tip-item"><div class="tip-num">3</div><div class="tip-body"><div class="tip-title">Practise every day — 15 minutes minimum</div><div class="tip-text">Daily short sessions build lasting memory far more effectively than occasional long ones. Treat it like a musical instrument.</div></div></div>
-          <div class="tip-item"><div class="tip-num">4</div><div class="tip-body"><div class="tip-title">Copy by hand on paper</div><div class="tip-text">Write each letter as you hear it and keep moving. Don't correct mistakes — staying in sync is more important than accuracy during practice.</div></div></div>
-          <div class="tip-item"><div class="tip-num">5</div><div class="tip-body"><div class="tip-title">Sending accuracy over speed</div><div class="tip-text">A perfectly spaced slow signal beats a sloppy fast one every time. Good timing is the foundation — speed comes naturally on top of it.</div></div></div>
-          <div class="tip-item"><div class="tip-num">6</div><div class="tip-body"><div class="tip-title">Isolate your trouble characters</div><div class="tip-text">If C, F, or Q keep tripping you up — run dedicated sessions on just those characters until they become automatic.</div></div></div>
+          <div class="tip-item"><div class="tip-num">1</div><div><div class="tip-title">Learn by sound, not sight</div><div class="tip-text">Recognize each character as a sound pattern. Close your eyes — don't decode from dot-dash charts visually.</div></div></div>
+          <div class="tip-item"><div class="tip-num">2</div><div><div class="tip-title">Never spell dit-dah in your head</div><div class="tip-text">Hear the rhythm as one unit. Respond with the letter immediately without conscious analysis.</div></div></div>
+          <div class="tip-item"><div class="tip-num">3</div><div><div class="tip-title">15 minutes every day</div><div class="tip-text">Daily short sessions beat occasional long ones. Treat it like a musical instrument.</div></div></div>
+          <div class="tip-item"><div class="tip-num">4</div><div><div class="tip-title">Copy by hand on paper</div><div class="tip-text">Write each letter as you hear it and keep moving. Don't stop to correct — staying in sync matters more.</div></div></div>
+          <div class="tip-item"><div class="tip-num">5</div><div><div class="tip-title">Accuracy over speed</div><div class="tip-text">A perfectly spaced slow signal beats a sloppy fast one every time. Good timing is the foundation.</div></div></div>
+          <div class="tip-item"><div class="tip-num">6</div><div><div class="tip-title">Isolate trouble characters</div><div class="tip-text">If C, F, or Q keep tripping you up, run dedicated sessions on just those until they're automatic.</div></div></div>
         </div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">▶</span><span class="guide-section-title">Practice Words</span></div><div class="guide-body"><p class="guide-p">Common characters only. Click any to hear it.</p><div class="practice-words" id="practiceWords"></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">▶</span><span class="guide-section-title">Practice Words</span></div><div class="guide-body"><p class="guide-p">Common characters only — tap to hear.</p><div class="practice-words" id="practiceWords"></div></div></div>
       </div>
     </div>
+
     <div class="learn-panel" id="sub-abbr">
       <div class="guide">
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">Q-Codes</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">QSL</div><div class="abbr-meaning">Acknowledge receipt</div></div><div class="abbr-card"><div class="abbr-code">QRZ</div><div class="abbr-meaning">Who is calling me?</div></div><div class="abbr-card"><div class="abbr-code">QTH</div><div class="abbr-meaning">My location is…</div></div><div class="abbr-card"><div class="abbr-code">QRM</div><div class="abbr-meaning">Interference</div></div><div class="abbr-card"><div class="abbr-code">QRN</div><div class="abbr-meaning">Static noise</div></div><div class="abbr-card"><div class="abbr-code">QRP</div><div class="abbr-meaning">Reduce power / QRP op</div></div><div class="abbr-card"><div class="abbr-code">QSB</div><div class="abbr-meaning">Signals fading</div></div><div class="abbr-card"><div class="abbr-code">QSY</div><div class="abbr-meaning">Change frequency</div></div><div class="abbr-card"><div class="abbr-code">QSO</div><div class="abbr-meaning">Radio contact</div></div><div class="abbr-card"><div class="abbr-code">QRX</div><div class="abbr-meaning">Stand by</div></div><div class="abbr-card"><div class="abbr-code">QRO</div><div class="abbr-meaning">Increase power</div></div><div class="abbr-card"><div class="abbr-code">QTR</div><div class="abbr-meaning">The time is…</div></div></div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">CW Abbreviations</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">CQ</div><div class="abbr-meaning">General call</div></div><div class="abbr-card"><div class="abbr-code">DE</div><div class="abbr-meaning">From (sender ID)</div></div><div class="abbr-card"><div class="abbr-code">73</div><div class="abbr-meaning">Best regards</div></div><div class="abbr-card"><div class="abbr-code">88</div><div class="abbr-meaning">Love and kisses</div></div><div class="abbr-card"><div class="abbr-code">OM</div><div class="abbr-meaning">Old man (male op)</div></div><div class="abbr-card"><div class="abbr-code">YL</div><div class="abbr-meaning">Young lady (female op)</div></div><div class="abbr-card"><div class="abbr-code">DX</div><div class="abbr-meaning">Distant station</div></div><div class="abbr-card"><div class="abbr-code">PSE</div><div class="abbr-meaning">Please</div></div><div class="abbr-card"><div class="abbr-code">TNX</div><div class="abbr-meaning">Thanks</div></div><div class="abbr-card"><div class="abbr-code">RST</div><div class="abbr-meaning">Signal report</div></div><div class="abbr-card"><div class="abbr-code">FB</div><div class="abbr-meaning">Fine business / great</div></div><div class="abbr-card"><div class="abbr-code">AGN</div><div class="abbr-meaning">Again / repeat</div></div><div class="abbr-card"><div class="abbr-code">HI</div><div class="abbr-meaning">Laughter</div></div><div class="abbr-card"><div class="abbr-code">K</div><div class="abbr-meaning">Go ahead (any)</div></div><div class="abbr-card"><div class="abbr-code">KN</div><div class="abbr-meaning">Go ahead (specific)</div></div><div class="abbr-card"><div class="abbr-code">SK</div><div class="abbr-meaning">End of contact</div></div><div class="abbr-card"><div class="abbr-code">AR</div><div class="abbr-meaning">End of message</div></div><div class="abbr-card"><div class="abbr-code">SOS</div><div class="abbr-meaning">Distress signal</div></div></div></div></div>
-        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">RST Signal Report</span></div><div class="guide-body"><table class="timing-table"><thead><tr><th>Letter</th><th>Meaning</th><th>Scale</th></tr></thead><tbody><tr><td style="color:var(--amber)">R</td><td class="desc">Readability</td><td class="dur">1–5</td></tr><tr><td style="color:var(--amber)">S</td><td class="desc">Signal Strength</td><td class="dur">1–9</td></tr><tr><td style="color:var(--amber)">T</td><td class="desc">Tone (CW only)</td><td class="dur">1–9</td></tr></tbody></table><div class="callout"><strong>599</strong> — perfectly readable, extremely strong, pure tone. The most common CW signal report.</div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">Q-Codes</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">QSL</div><div class="abbr-meaning">Acknowledge receipt</div></div><div class="abbr-card"><div class="abbr-code">QRZ</div><div class="abbr-meaning">Who is calling?</div></div><div class="abbr-card"><div class="abbr-code">QTH</div><div class="abbr-meaning">My location is…</div></div><div class="abbr-card"><div class="abbr-code">QRM</div><div class="abbr-meaning">Interference</div></div><div class="abbr-card"><div class="abbr-code">QRN</div><div class="abbr-meaning">Static noise</div></div><div class="abbr-card"><div class="abbr-code">QRP</div><div class="abbr-meaning">Low power op</div></div><div class="abbr-card"><div class="abbr-code">QSB</div><div class="abbr-meaning">Signals fading</div></div><div class="abbr-card"><div class="abbr-code">QSY</div><div class="abbr-meaning">Change frequency</div></div><div class="abbr-card"><div class="abbr-code">QSO</div><div class="abbr-meaning">Radio contact</div></div><div class="abbr-card"><div class="abbr-code">QRX</div><div class="abbr-meaning">Stand by</div></div><div class="abbr-card"><div class="abbr-code">QRO</div><div class="abbr-meaning">Increase power</div></div><div class="abbr-card"><div class="abbr-code">QTR</div><div class="abbr-meaning">The time is…</div></div></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">CW Abbreviations</span></div><div class="guide-body"><div class="abbr-grid"><div class="abbr-card"><div class="abbr-code">CQ</div><div class="abbr-meaning">General call</div></div><div class="abbr-card"><div class="abbr-code">DE</div><div class="abbr-meaning">From (sender)</div></div><div class="abbr-card"><div class="abbr-code">73</div><div class="abbr-meaning">Best regards</div></div><div class="abbr-card"><div class="abbr-code">88</div><div class="abbr-meaning">Love and kisses</div></div><div class="abbr-card"><div class="abbr-code">OM</div><div class="abbr-meaning">Male operator</div></div><div class="abbr-card"><div class="abbr-code">YL</div><div class="abbr-meaning">Female operator</div></div><div class="abbr-card"><div class="abbr-code">DX</div><div class="abbr-meaning">Distant station</div></div><div class="abbr-card"><div class="abbr-code">PSE</div><div class="abbr-meaning">Please</div></div><div class="abbr-card"><div class="abbr-code">TNX</div><div class="abbr-meaning">Thanks</div></div><div class="abbr-card"><div class="abbr-code">RST</div><div class="abbr-meaning">Signal report</div></div><div class="abbr-card"><div class="abbr-code">FB</div><div class="abbr-meaning">Fine business</div></div><div class="abbr-card"><div class="abbr-code">AGN</div><div class="abbr-meaning">Again / repeat</div></div><div class="abbr-card"><div class="abbr-code">HI</div><div class="abbr-meaning">Laughter</div></div><div class="abbr-card"><div class="abbr-code">K</div><div class="abbr-meaning">Go ahead (any)</div></div><div class="abbr-card"><div class="abbr-code">SK</div><div class="abbr-meaning">End of contact</div></div><div class="abbr-card"><div class="abbr-code">AR</div><div class="abbr-meaning">End of message</div></div><div class="abbr-card"><div class="abbr-code">SOS</div><div class="abbr-meaning">Distress signal</div></div></div></div></div>
+        <div class="guide-section"><div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">RST Report</span></div><div class="guide-body"><table class="timing-table"><thead><tr><th>Letter</th><th>Meaning</th><th>Scale</th></tr></thead><tbody><tr><td style="color:var(--amber)">R</td><td class="desc">Readability</td><td class="dur">1–5</td></tr><tr><td style="color:var(--amber)">S</td><td class="desc">Strength</td><td class="dur">1–9</td></tr><tr><td style="color:var(--amber)">T</td><td class="desc">Tone (CW)</td><td class="dur">1–9</td></tr></tbody></table><div class="callout"><strong>599</strong> — perfectly readable, extremely strong, pure tone. Most common CW report.</div></div></div>
       </div>
     </div>
   </div>
@@ -457,24 +499,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 </div><!-- /panel -->
 
 <div class="footer">
-  <span class="footer-text">International Morse Code · ITU-R M.1677</span>
+  <span class="footer-text">ITU-R M.1677 · International Morse</span>
   <span class="wpm-pill" id="footerWpm">15 WPM</span>
 </div>
 
 </div><!-- /app -->
 <script>
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // MORSE DATA
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----.",".":".-.-.-",",":"--..--","?":"..--..","!":"-.-.--","/":"-..-.","=":"-...-"};
 const MORSE_REV=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
 const toMorse=t=>t.toUpperCase().split("").map(c=>c===" "?"   ":(MORSE[c]?MORSE[c]+" ":"")).join("").trim();
-const QUIZ_WORDS=["SOS","CQ","HI","TNX","QSL","73","DE","OM","YL","DX","CW","QRP","AGN","PSE","QRN","FB","RST","WX","VY","SK","AR","THE","AND","TEST"];
+const QUIZ_WORDS=["SOS","CQ","HI","TNX","QSL","73","DE","OM","YL","DX","CW","QRP","AGN","PSE","FB","RST","WX","VY","SK","AR","THE","AND","TEST"];
 const PRACTICE_WORDS=["MORSE","CODE","RADIO","HELLO","WORLD","TEST","SEND","EASY","SLOW","FAST","STOP","CALL","MAST","ECHO"];
 
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // AUDIO PLAYBACK ENGINE
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 const AC=window.AudioContext||window.webkitAudioContext;
 let _ctx=null;
 function getCtx(){if(!_ctx)_ctx=new AC();return _ctx;}
@@ -494,15 +536,14 @@ async function playMorse(str,wpm,onSym,abortSig){
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// GLOBAL UI STATE
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+// UI STATE
+// ═══════════════════════════════════════════════════
 let currentTab="encode",wpm=15;
 const sigDot=document.getElementById("sigDot"),sigLabel=document.getElementById("sigLabel");
 let _txCount=0;
 function setTx(on,mode="tx"){_txCount=Math.max(0,_txCount+(on?1:-1));const active=_txCount>0;sigDot.className="signal-dot"+(active?" "+mode:"");sigLabel.textContent=active?(mode==="rx"?"Receiving":"Transmitting"):"Standby";}
 
-// Tab switching
 document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>{
     const tab=btn.dataset.tab;
@@ -518,7 +559,6 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{
   });
 });
 
-// Learn sub-tabs
 document.querySelectorAll(".learn-sub-btn").forEach(btn=>{
   btn.addEventListener("click",()=>{
     const sub=btn.dataset.sub;
@@ -529,14 +569,13 @@ document.querySelectorAll(".learn-sub-btn").forEach(btn=>{
   });
 });
 
-// WPM sliders
 function updateWpm(v){wpm=v;document.getElementById("footerWpm").textContent=v+" WPM";}
 document.getElementById("encodeWpm").addEventListener("input",e=>{updateWpm(+e.target.value);document.getElementById("encodeWpmVal").textContent=e.target.value+" WPM";});
 document.getElementById("testWpm").addEventListener("input",e=>{updateWpm(+e.target.value);document.getElementById("testWpmVal").textContent=e.target.value+" WPM";});
 
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // ENCODE TAB
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 const encodeInput=document.getElementById("encodeInput"),morseOutput=document.getElementById("morseOutput"),transmitBtn=document.getElementById("transmitBtn");
 let encodeSpans=[],encodePlaying=false;
 encodeInput.addEventListener("input",()=>{
@@ -557,9 +596,9 @@ transmitBtn.addEventListener("click",async()=>{
 document.getElementById("clearEncodeBtn").addEventListener("click",()=>{encodeInput.value="";morseOutput.innerHTML="— awaiting input —";morseOutput.classList.add("dim");encodeSpans=[];});
 document.getElementById("copyMorseBtn").addEventListener("click",()=>{const m=toMorse(encodeInput.value);if(m)navigator.clipboard.writeText(m).catch(()=>{});});
 
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // KEY TAB
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 const keyBtn=document.getElementById("keyBtn"),keyDecoded=document.getElementById("keyDecoded"),keyTape=document.getElementById("keyTape"),keyCount=document.getElementById("keyCharCount");
 let keyPressed=false,pressStart=null,currentSyms=[],committedLetters=[],letterTimer=null,wordTimer=null;
 const DOT_MS=160,LETTER_GAP=600,WORD_GAP=1400;
@@ -584,197 +623,147 @@ function keyUp(){
   wordTimer=setTimeout(()=>{committedLetters.push({syms:" ",letter:" "});renderKey();},WORD_GAP);
   renderKey();
 }
-keyBtn.addEventListener("mousedown",keyDown);keyBtn.addEventListener("mouseup",keyUp);keyBtn.addEventListener("mouseleave",()=>{if(keyPressed)keyUp();});
-keyBtn.addEventListener("touchstart",e=>{e.preventDefault();keyDown();});keyBtn.addEventListener("touchend",e=>{e.preventDefault();keyUp();});
-document.addEventListener("keydown",e=>{if(currentTab!=="key"||e.code!=="Space")return;e.preventDefault();keyDown();});
+keyBtn.addEventListener("mousedown",keyDown);
+keyBtn.addEventListener("mouseup",keyUp);
+keyBtn.addEventListener("mouseleave",()=>{if(keyPressed)keyUp();});
+keyBtn.addEventListener("touchstart",e=>{e.preventDefault();keyDown();},{passive:false});
+keyBtn.addEventListener("touchend",e=>{e.preventDefault();keyUp();},{passive:false});
+keyBtn.addEventListener("touchcancel",e=>{e.preventDefault();if(keyPressed)keyUp();},{passive:false});
+document.addEventListener("keydown",e=>{if(currentTab!=="key"||e.code!=="Space"||e.repeat)return;e.preventDefault();keyDown();});
 document.addEventListener("keyup",e=>{if(currentTab!=="key"||e.code!=="Space")return;keyUp();});
 document.getElementById("keyUndoBtn").addEventListener("click",()=>{clearKeyTimers();currentSyms=[];if(committedLetters.length)committedLetters.pop();renderKey();});
 document.getElementById("keyClearBtn").addEventListener("click",()=>{clearKeyTimers();currentSyms=[];committedLetters=[];renderKey();});
 
-// ═══════════════════════════════════════════════════════
-// DECODE TAB — ONSET-BASED DECODER
-// ═══════════════════════════════════════════════════════
-
-// ── DOM refs ──
-const srcMic=document.getElementById("srcMic"),srcCam=document.getElementById("srcCam"),srcFile=document.getElementById("srcFile");
-const cameraWrap=document.getElementById("cameraWrap"),cameraVideo=document.getElementById("cameraVideo"),camCanvas=document.getElementById("camCanvas"),cameraLux=document.getElementById("cameraLux");
+// ═══════════════════════════════════════════════════
+// DECODE TAB — ONSET-BASED, SOURCE-AGNOSTIC
+// ═══════════════════════════════════════════════════
+const srcMicBtn=document.getElementById("srcMic"),srcCamBtn=document.getElementById("srcCam"),srcFileBtn=document.getElementById("srcFile");
+const cameraWrap=document.getElementById("cameraWrap"),cameraVideo=document.getElementById("cameraVideo");
+const camCanvas=document.getElementById("camCanvas"),cameraLux=document.getElementById("cameraLux");
 const uploadZone=document.getElementById("uploadZone"),fileInput=document.getElementById("fileInput"),uploadName=document.getElementById("uploadName");
-const signalCanvas=document.getElementById("signalCanvas"),meterLabel=document.getElementById("meterLabel"),meterThresh=document.getElementById("meterThresh");
+const signalCanvas=document.getElementById("signalCanvas"),meterLabel=document.getElementById("meterLabel");
 const signalBarFill=document.getElementById("signalBarFill"),signalBarLabel=document.getElementById("signalBarLabel");
 const calibRow=document.getElementById("calibRow"),calibFill=document.getElementById("calibFill");
-const sensitivitySlider=document.getElementById("sensitivitySlider"),sensitivityValEl=document.getElementById("sensitivityVal");
-const decodeTape=document.getElementById("decodeTape"),decodeText=document.getElementById("decodeText");
+const sensitivitySlider=document.getElementById("sensitivitySlider"),sensitivityValEl=document.getElementById("sensitivityValEl");
+const decodeTapeEl=document.getElementById("decodeTape"),decodeTextEl=document.getElementById("decodeText");
 const decodeStatusDot=document.getElementById("decodeStatusDot"),decodeStatusLabel=document.getElementById("decodeStatusLabel");
 const decodeStartBtn=document.getElementById("decodeStartBtn"),decodeClearBtn=document.getElementById("decodeClearBtn");
 const httpsNotice=document.getElementById("httpsNotice");
 const pillDot=document.getElementById("pillDot"),pillDash=document.getElementById("pillDash"),pillWpm=document.getElementById("pillWpm");
 const sCtx=signalCanvas.getContext("2d");
 
-let decodeMode="mic"; // "mic"|"cam"|"file"
+let decodeMode="mic";
 let decodeRunning=false;
-let decodeAudioCtx=null,decodeAnalyser=null,decodeAudioSource=null,decodeStream=null;
-let decodeAudioBuffer=null;
-let decodeAnimFrame=null;
-let camStream=null,camAnimFrame=null;
+let audioCtxDec=null,analyserDec=null,audioSourceDec=null,micStream=null,camStream=null;
+let audioBufferDec=null;
+let audioRafId=null,camRafId=null;
 
-// ── Signal canvas sizing ──
-function resizeSignalCanvas(){
-  const dpr=window.devicePixelRatio||1,rect=signalCanvas.parentElement.getBoundingClientRect();
-  signalCanvas.width=rect.width*dpr;signalCanvas.height=rect.height*dpr;
-  signalCanvas.style.width=rect.width+"px";signalCanvas.style.height=rect.height+"px";
+// canvas sizing
+function resizeSigCanvas(){
+  const dpr=window.devicePixelRatio||1,r=signalCanvas.parentElement.getBoundingClientRect();
+  signalCanvas.width=r.width*dpr;signalCanvas.height=r.height*dpr;
+  signalCanvas.style.width=r.width+"px";signalCanvas.style.height=r.height+"px";
   sCtx.scale(dpr,dpr);
 }
-window.addEventListener("resize",resizeSignalCanvas);
-setTimeout(resizeSignalCanvas,80);
+window.addEventListener("resize",resizeSigCanvas);setTimeout(resizeSigCanvas,100);
 
-// ── Source buttons ──
-srcMic.addEventListener("click",()=>{if(decodeRunning)return;decodeMode="mic";updateSourceUI();});
-srcCam.addEventListener("click",()=>{if(decodeRunning)return;decodeMode="cam";updateSourceUI();});
-srcFile.addEventListener("click",()=>{if(decodeRunning)return;decodeMode="file";updateSourceUI();});
-
-function updateSourceUI(){
-  [srcMic,srcCam,srcFile].forEach(b=>b.classList.remove("active"));
-  ({mic:srcMic,cam:srcCam,file:srcFile})[decodeMode].classList.add("active");
-  cameraWrap.classList.toggle("visible",decodeMode==="cam");
-  uploadZone.classList.toggle("visible",decodeMode==="file");
-  // HTTPS notice for camera
-  const isSecure=location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
-  httpsNotice.classList.toggle("visible",decodeMode==="cam"&&!isSecure);
-}
-
-// ── File upload ──
-uploadZone.addEventListener("click",()=>fileInput.click());
-uploadZone.addEventListener("dragover",e=>{e.preventDefault();uploadZone.style.borderColor="var(--amber)";});
-uploadZone.addEventListener("dragleave",()=>{uploadZone.style.borderColor="";});
-uploadZone.addEventListener("drop",e=>{e.preventDefault();uploadZone.style.borderColor="";if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);});
-fileInput.addEventListener("change",()=>{if(fileInput.files[0])loadFile(fileInput.files[0]);});
-async function loadFile(f){
-  uploadName.textContent=f.name;uploadName.style.display="";uploadZone.classList.add("has-file");
-  if(!decodeAudioCtx)decodeAudioCtx=new AC();
-  decodeAudioBuffer=await decodeAudioCtx.decodeAudioData(await f.arrayBuffer());
-}
-
-// ── Sensitivity ──
 sensitivitySlider.addEventListener("input",()=>{sensitivityValEl.textContent=sensitivitySlider.value;});
 
-// ─────────────────────────────────────────────────────
-// ONSET DECODER STATE MACHINE
-// Works for both audio RMS and camera luminance.
-// Single input: a normalised "energy" value 0..1 sampled ~every 15ms.
-// ─────────────────────────────────────────────────────
-const CALIB_MS=1200;       // calibration window
-const DEBOUNCE_MS=18;      // ignore transitions shorter than this
-const HISTORY_LEN=40;      // scrolling energy history for canvas
-const MIN_DOT_MS=30;       // clamp: shortest possible dot
-const MAX_DOT_MS=800;      // clamp: longest possible dot
+// Source buttons
+function setSourceMode(mode){
+  decodeMode=mode;
+  [srcMicBtn,srcCamBtn,srcFileBtn].forEach(b=>b.classList.remove("active"));
+  ({mic:srcMicBtn,cam:srcCamBtn,file:srcFileBtn})[mode].classList.add("active");
+  cameraWrap.classList.toggle("visible",mode==="cam");
+  uploadZone.classList.toggle("visible",mode==="file");
+  const secure=location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+  httpsNotice.classList.toggle("visible",mode==="cam"&&!secure);
+}
+srcMicBtn.addEventListener("click",()=>{if(!decodeRunning)setSourceMode("mic");});
+srcCamBtn.addEventListener("click",()=>{if(!decodeRunning)setSourceMode("cam");});
+srcFileBtn.addEventListener("click",()=>{if(!decodeRunning)setSourceMode("file");});
 
-let noiseFloor=0;           // calibrated silence level
-let calibSamples=[];        // energy samples during calibration
-let calibrating=false;
-let calibStart=0;
-
-let signalOn=false;         // is the signal currently above threshold?
-let signalOnStart=0;
-let signalOffStart=0;
-let lastTransition=0;       // for debounce
-
-// Adaptive timing
-let dotHistory=[];          // recent dot durations (ms)
-let dashHistory=[];
-let dotEst=100;             // running dot estimate
-let dashEst=300;
-
-// Decode buffers
-let dCurrentSyms=[];
-let dCommitted=[];          // [{syms, letter}]
-let dLetterTimer=null;
-let dWordTimer=null;
-
-// Scrolling energy history for canvas
-let energyHistory=new Array(HISTORY_LEN).fill(0);
-let thresholdHistory=new Array(HISTORY_LEN).fill(0);
-
-function setDecodeStatus(cls,label){decodeStatusDot.className="decode-status-dot"+(cls?" "+cls:"");decodeStatusLabel.textContent=label;}
-
-function clearDecodeTimes(){clearTimeout(dLetterTimer);clearTimeout(dWordTimer);}
-
-function pushEnergy(e,thresh){
-  energyHistory.push(e);if(energyHistory.length>HISTORY_LEN)energyHistory.shift();
-  thresholdHistory.push(thresh);if(thresholdHistory.length>HISTORY_LEN)thresholdHistory.shift();
+// File upload
+uploadZone.addEventListener("click",()=>fileInput.click());
+uploadZone.addEventListener("dragover",e=>{e.preventDefault();});
+uploadZone.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files[0])loadAudioFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener("change",()=>{if(fileInput.files[0])loadAudioFile(fileInput.files[0]);});
+async function loadAudioFile(f){
+  uploadName.textContent=f.name;uploadName.style.display="";uploadZone.classList.add("has-file");
+  if(!audioCtxDec)audioCtxDec=new AC();
+  audioBufferDec=await audioCtxDec.decodeAudioData(await f.arrayBuffer());
 }
 
+// ── ONSET DECODER STATE ──
+const CALIB_MS=1200,DEBOUNCE_MS=20,HISTORY_LEN=50;
+let noiseFloor=0.01,calibSamples=[],calibrating=false,calibStart=0;
+let signalOn=false,signalOnStart=0,lastTransition=0;
+let dotHistory=[],dashHistory=[],dotEst=100,dashEst=300;
+let dCurrentSyms=[],dCommitted=[],dLetterTimer=null,dWordTimer=null;
+let energyHistory=new Array(HISTORY_LEN).fill(0);
+// Camera-specific smoothing
+let luxPrev=null,luxSmooth=0,luxPeak=0.001;
+
+function setDecodeStatus(cls,label){decodeStatusDot.className="decode-status-dot"+(cls?" "+cls:"");decodeStatusLabel.textContent=label;}
+function clearDecodeTimes(){clearTimeout(dLetterTimer);clearTimeout(dWordTimer);}
+
 function drawSignalCanvas(isOn){
-  const W=signalCanvas.width/(window.devicePixelRatio||1);
-  const H=signalCanvas.height/(window.devicePixelRatio||1);
-  sCtx.clearRect(0,0,W,H);
-  sCtx.fillStyle="#0c0e0d";sCtx.fillRect(0,0,W,H);
-  const barW=W/HISTORY_LEN;
-  // draw energy bars
+  const W=signalCanvas.width/(window.devicePixelRatio||1),H=signalCanvas.height/(window.devicePixelRatio||1);
+  sCtx.clearRect(0,0,W,H);sCtx.fillStyle="#0c0e0d";sCtx.fillRect(0,0,W,H);
+  const bw=W/HISTORY_LEN;
+  const thresh=getThreshold();
   for(let i=0;i<energyHistory.length;i++){
-    const v=Math.min(1,energyHistory[i]);
-    const isRecent=i===energyHistory.length-1;
-    sCtx.fillStyle=isRecent&&isOn?"#e8a627":isRecent?"#4ade80":"#28302a";
-    sCtx.fillRect(i*barW,H*(1-v),Math.max(1,barW-1),H*v);
+    const v=Math.min(1,energyHistory[i]),isLast=i===energyHistory.length-1;
+    sCtx.fillStyle=isLast&&isOn?"#e8a627":isLast?"#4ade80":"#28302a";
+    sCtx.fillRect(i*bw,H*(1-v),Math.max(1,bw-1),H*v);
   }
-  // threshold line
-  const th=Math.min(1,thresholdHistory[thresholdHistory.length-1]||0);
-  sCtx.strokeStyle="#6e4f18";sCtx.lineWidth=1;sCtx.setLineDash([3,3]);sCtx.beginPath();sCtx.moveTo(0,H*(1-th));sCtx.lineTo(W,H*(1-th));sCtx.stroke();sCtx.setLineDash([]);
+  const th=Math.min(1,thresh);
+  sCtx.strokeStyle="#6e4f18";sCtx.lineWidth=1;sCtx.setLineDash([3,3]);
+  sCtx.beginPath();sCtx.moveTo(0,H*(1-th));sCtx.lineTo(W,H*(1-th));sCtx.stroke();
+  sCtx.setLineDash([]);
 }
 
 function getThreshold(){
-  // sensitivity 1-9: multiplier above noise floor
-  // sens=1 → very sensitive (1.05×), sens=9 → less sensitive (2.5×)
   const s=+sensitivitySlider.value;
-  const mult=1.05+(s-1)*(2.5-1.05)/8;
-  return noiseFloor*mult+0.01;
-}
-
-function adaptiveDotEst(dur,isMark){
-  if(isMark){
-    // Classify: if shorter than dashEst*0.6 assume dot
-    if(dur<dashEst*0.6){dotHistory.push(dur);if(dotHistory.length>12)dotHistory.shift();}
-    else{dashHistory.push(dur);if(dashHistory.length>12)dashHistory.shift();}
-  }
-  if(dotHistory.length>0)dotEst=dotHistory.reduce((a,b)=>a+b)/dotHistory.length;
-  if(dashHistory.length>0)dashEst=dashHistory.reduce((a,b)=>a+b)/dashHistory.length;
-  else dashEst=dotEst*3;
-  dotEst=Math.max(MIN_DOT_MS,Math.min(MAX_DOT_MS,dotEst));
-  dashEst=Math.max(dotEst*1.8,dashEst);
-  // Update pills
-  pillDot.textContent=Math.round(dotEst)+"ms";
-  pillDash.textContent=Math.round(dashEst)+"ms";
-  const estWpm=Math.round(1200/dotEst);pillWpm.textContent=estWpm;
+  const mult=1.1+(s-1)*(2.8-1.1)/8;
+  return noiseFloor*mult+0.008;
 }
 
 function classifyMark(dur){return dur<(dotEst+dashEst)/2?".":"-";}
 
+function adaptTiming(dur){
+  if(dur<dashEst*0.65){dotHistory.push(dur);if(dotHistory.length>14)dotHistory.shift();}
+  else{dashHistory.push(dur);if(dashHistory.length>14)dashHistory.shift();}
+  if(dotHistory.length>0)dotEst=dotHistory.reduce((a,b)=>a+b)/dotHistory.length;
+  if(dashHistory.length>0)dashEst=dashHistory.reduce((a,b)=>a+b)/dashHistory.length;
+  else dashEst=dotEst*3;
+  dotEst=Math.max(25,Math.min(900,dotEst));dashEst=Math.max(dotEst*1.8,dashEst);
+  pillDot.textContent=Math.round(dotEst)+"ms";pillDash.textContent=Math.round(dashEst)+"ms";pillWpm.textContent=Math.round(1200/dotEst);
+}
+
 function dCommitLetter(){
   if(!dCurrentSyms.length)return;
-  const code=dCurrentSyms.join("");
-  const letter=MORSE_REV[code]||"?";
-  dCommitted.push({syms:code,letter});
-  dCurrentSyms=[];
-  renderDecodeOutput();
+  const code=dCurrentSyms.join(""),letter=MORSE_REV[code]||"?";
+  dCommitted.push({syms:code,letter});dCurrentSyms=[];renderDecodeOutput();
 }
 function dCommitWord(){dCommitLetter();dCommitted.push({syms:" ",letter:" "});renderDecodeOutput();}
 
 function renderDecodeOutput(){
   const tape=dCommitted.map(l=>l.syms===" "?"  ":l.syms+" ").join("")+dCurrentSyms.join("");
-  if(!tape.trim()){decodeTape.innerHTML="— signal tape appears here —";decodeTape.classList.add("dim");}
-  else{decodeTape.textContent=tape;decodeTape.classList.remove("dim");}
+  if(!tape.trim()){decodeTapeEl.innerHTML="— signal tape appears here —";decodeTapeEl.classList.add("dim");}
+  else{decodeTapeEl.textContent=tape;decodeTapeEl.classList.remove("dim");}
   const txt=dCommitted.map(l=>l.letter).join("");
-  if(!txt.trim()){decodeText.innerHTML="— awaiting signal —";decodeText.classList.add("dim");}
-  else{decodeText.textContent=txt;decodeText.classList.remove("dim");}
+  if(!txt.trim()){decodeTextEl.innerHTML="— awaiting signal —";decodeTextEl.classList.add("dim");}
+  else{decodeTextEl.textContent=txt;decodeTextEl.classList.remove("dim");}
 }
 
-// ── Main sample ingestion — called at ~15ms intervals with normalised energy 0..1 ──
+// ── Core: ingest a normalised energy sample 0..1 every ~15ms ──
 function ingestSample(energy){
   const now=Date.now();
-  const thresh=getThreshold();
-  pushEnergy(energy,thresh);
+  energy=Math.max(0,Math.min(1,energy));
+  energyHistory.push(energy);if(energyHistory.length>HISTORY_LEN)energyHistory.shift();
   drawSignalCanvas(signalOn);
 
-  // Signal bar
   const pct=Math.min(100,energy*100);
   signalBarFill.style.width=pct+"%";
   signalBarFill.classList.toggle("on",signalOn);
@@ -785,130 +774,90 @@ function ingestSample(energy){
     const elapsed=now-calibStart;
     calibFill.style.width=Math.min(100,(elapsed/CALIB_MS)*100)+"%";
     if(elapsed>=CALIB_MS){
-      // Set noise floor to 90th percentile of calibration samples
       const sorted=[...calibSamples].sort((a,b)=>a-b);
       noiseFloor=sorted[Math.floor(sorted.length*0.9)]||0.01;
-      calibrating=false;
-      calibRow.style.display="none";
-      setDecodeStatus("listening","Listening");
-      meterLabel.textContent="Live";
+      calibrating=false;calibRow.style.display="none";
+      setDecodeStatus("listening","Listening");meterLabel.textContent="Live";
     }
     return;
   }
 
-  const isAbove=energy>=thresh;
-  // Hysteresis: use a lower threshold to turn off
-  const isAboveLow=energy>=thresh*0.7;
+  const thresh=getThreshold();
+  const threshLow=thresh*0.65; // hysteresis off-threshold
 
-  if(isAbove&&!signalOn&&(now-lastTransition>DEBOUNCE_MS)){
-    // Signal ON
+  if(energy>=thresh&&!signalOn&&(now-lastTransition>DEBOUNCE_MS)){
     signalOn=true;signalOnStart=now;lastTransition=now;
     clearDecodeTimes();
-    setDecodeStatus("signal","Signal detected");
-    setTx(true,"rx");
-  } else if(!isAboveLow&&signalOn&&(now-lastTransition>DEBOUNCE_MS)){
-    // Signal OFF
-    signalOn=false;const dur=now-signalOnStart;signalOffStart=now;lastTransition=now;
-    if(dur>=DEBOUNCE_MS){
-      adaptiveDotEst(dur,true);
-      dCurrentSyms.push(classifyMark(dur));
-      renderDecodeOutput();
-    }
-    setDecodeStatus("listening","Listening");
-    setTx(false,"rx");
+    setDecodeStatus("signal","Signal");setTx(true,"rx");
+  } else if(energy<threshLow&&signalOn&&(now-lastTransition>DEBOUNCE_MS)){
+    signalOn=false;const dur=now-signalOnStart;lastTransition=now;
+    if(dur>=DEBOUNCE_MS){adaptTiming(dur);dCurrentSyms.push(classifyMark(dur));renderDecodeOutput();}
+    setDecodeStatus("listening","Listening");setTx(false,"rx");
     clearDecodeTimes();
-    const letterGap=Math.max(dotEst*2.5,200);
-    const wordGap=Math.max(dotEst*5.5,500);
-    dLetterTimer=setTimeout(dCommitLetter,letterGap);
-    dWordTimer=setTimeout(dCommitWord,wordGap);
+    dLetterTimer=setTimeout(dCommitLetter,Math.max(dotEst*2.5,180));
+    dWordTimer=setTimeout(dCommitWord,Math.max(dotEst*5.5,480));
   }
 }
 
-// ─────────────────────────────────────────────────────
-// AUDIO SOURCE — broadband RMS, no frequency assumption
-// ─────────────────────────────────────────────────────
+// ── AUDIO LOOP — broadband RMS, no frequency assumptions ──
 function startAudioLoop(analyser){
-  const bufLen=analyser.fftSize;
-  const timeBuf=new Uint8Array(bufLen);
-  let lastSample=0;
-  const INTERVAL=15;
+  const buf=new Uint8Array(analyser.fftSize);
+  let last=0;
   function loop(){
     if(!decodeRunning)return;
     const now=Date.now();
-    if(now-lastSample>=INTERVAL){
-      lastSample=now;
-      analyser.getByteTimeDomainData(timeBuf);
-      // Broadband RMS — every frequency, no filtering
-      let sum=0;
-      for(let i=0;i<bufLen;i++){const v=(timeBuf[i]-128)/128;sum+=v*v;}
-      const rms=Math.sqrt(sum/bufLen);
-      ingestSample(rms);
+    if(now-last>=15){
+      last=now;
+      analyser.getByteTimeDomainData(buf);
+      let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}
+      ingestSample(Math.sqrt(sum/buf.length));
     }
-    decodeAnimFrame=requestAnimationFrame(loop);
+    audioRafId=requestAnimationFrame(loop);
   }
   loop();
 }
 
-// ─────────────────────────────────────────────────────
-// CAMERA SOURCE — luminance change detection
-// ─────────────────────────────────────────────────────
-let prevLux=null;
-let luxSmooth=0;
-let luxPeak=0;
-
+// ── CAMERA LOOP — luminance change detection ──
 function startCameraLoop(){
-  const video=cameraVideo;
-  const canvas=camCanvas;
-  let lastSample=0;
-  const INTERVAL=15;
-  // Sample a centre square to reduce background variation
-  const REGION=80;
-
+  const R=80; // sample region px
+  let last=0;
   function loop(){
     if(!decodeRunning)return;
     const now=Date.now();
-    if(now-lastSample>=INTERVAL&&video.readyState>=2){
-      lastSample=now;
-      const vw=video.videoWidth,vh=video.videoHeight;
+    if(now-last>=15&&cameraVideo.readyState>=2){
+      last=now;
+      const vw=cameraVideo.videoWidth,vh=cameraVideo.videoHeight;
       if(vw>0&&vh>0){
-        canvas.width=REGION;canvas.height=REGION;
-        const cx=canvas.getContext("2d");
-        const sx=Math.floor((vw-REGION)/2),sy=Math.floor((vh-REGION)/2);
-        cx.drawImage(video,sx,sy,REGION,REGION,0,0,REGION,REGION);
-        const data=cx.getImageData(0,0,REGION,REGION).data;
+        camCanvas.width=R;camCanvas.height=R;
+        const cx=camCanvas.getContext("2d");
+        cx.drawImage(cameraVideo,Math.floor((vw-R)/2),Math.floor((vh-R)/2),R,R,0,0,R,R);
+        const d=cx.getImageData(0,0,R,R).data;
         let lum=0;
-        for(let i=0;i<data.length;i+=4){
-          // Rec.709 luminance
-          lum+=(data[i]*0.2126+data[i+1]*0.7152+data[i+2]*0.0722)/255;
-        }
-        lum/=(REGION*REGION);
-
-        // We care about CHANGE in luminance, not absolute level
-        // Smooth the raw lux slightly
-        luxSmooth=luxSmooth*0.6+lum*0.4;
-        cameraLux.textContent=Math.round(lux*1000)/10+" lux";
-
-        // Energy = deviation from running average
-        luxPeak=Math.max(luxPeak*0.998,Math.abs(luxSmooth-(prevLux||luxSmooth)));
-        const energy=luxPeak>0?Math.min(1,Math.abs(luxSmooth-(prevLux||luxSmooth))/luxPeak):0;
-        prevLux=luxSmooth;
+        for(let i=0;i<d.length;i+=4)lum+=(d[i]*0.2126+d[i+1]*0.7152+d[i+2]*0.0722)/255;
+        lum/=(R*R);
+        // Smooth lux
+        luxSmooth=luxSmooth*0.55+lum*0.45;
+        cameraLux.textContent=Math.round(luxSmooth*1000)/10+" lux";
+        // Energy = absolute change relative to recent peak
+        const delta=Math.abs(luxSmooth-(luxPrev||luxSmooth));
+        luxPeak=Math.max(luxPeak*0.997,delta);
+        const energy=luxPeak>0.001?Math.min(1,delta/luxPeak):0;
+        luxPrev=luxSmooth;
         ingestSample(energy);
       }
     }
-    camAnimFrame=requestAnimationFrame(loop);
+    camRafId=requestAnimationFrame(loop);
   }
   loop();
 }
 
-// ─────────────────────────────────────────────────────
-// START / STOP DECODER
-// ─────────────────────────────────────────────────────
+// ── START / STOP ──
 function resetDecodeState(){
-  signalOn=false;signalOnStart=0;signalOffStart=0;lastTransition=0;
-  calibSamples=[];dotHistory=[];dashHistory=[];dotEst=100;dashEst=300;
+  signalOn=false;signalOnStart=0;lastTransition=0;
+  calibSamples=[];calibrating=false;
+  dotHistory=[];dashHistory=[];dotEst=100;dashEst=300;
   dCurrentSyms=[];clearDecodeTimes();
-  energyHistory.fill(0);thresholdHistory.fill(0);
-  prevLux=null;luxSmooth=0;luxPeak=0;
+  energyHistory.fill(0);luxPrev=null;luxSmooth=0;luxPeak=0.001;
   pillDot.textContent="—";pillDash.textContent="—";pillWpm.textContent="—";
   signalBarFill.style.width="0%";signalBarFill.classList.remove("on");signalBarLabel.textContent="—";
   setTx(false,"rx");
@@ -919,69 +868,88 @@ async function startDecoder(){
   resetDecodeState();
 
   if(decodeMode==="cam"){
+    // ── CAMERA SOURCE ──
     try{
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+      // Show camera wrap before requesting so user sees it
+      cameraWrap.classList.add("visible");
+      camStream=await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},
+        audio:false
+      });
       cameraVideo.srcObject=camStream;
-      await new Promise(r=>{cameraVideo.onloadedmetadata=r;});
-    }catch(e){setDecodeStatus("","Camera permission denied");return;}
+      // Wait for video to be ready
+      await new Promise((resolve,reject)=>{
+        cameraVideo.onloadedmetadata=resolve;
+        setTimeout(reject,8000); // 8s timeout
+      });
+      await cameraVideo.play();
+    } catch(e){
+      console.error("Camera error:",e);
+      cameraWrap.classList.remove("visible");
+      setDecodeStatus("","Camera error: "+e.message);
+      if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+      return;
+    }
     decodeRunning=true;
-    // Calibrate
     calibrating=true;calibStart=Date.now();calibSamples=[];
     calibRow.style.display="flex";calibFill.style.width="0%";
-    setDecodeStatus("calibrating","Calibrating…");
+    setDecodeStatus("calibrating","Calibrating…");meterLabel.textContent="Calibrating…";
     startCameraLoop();
 
   } else if(decodeMode==="mic"){
-    if(!decodeAudioCtx)decodeAudioCtx=new AC();
+    // ── MICROPHONE SOURCE ──
+    if(!audioCtxDec)audioCtxDec=new AC();
+    // Resume context if suspended (iOS requires this)
+    if(audioCtxDec.state==="suspended")await audioCtxDec.resume();
     try{
-      decodeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
-    }catch(e){setDecodeStatus("","Microphone permission denied");return;}
-    decodeAudioSource=decodeAudioCtx.createMediaStreamSource(decodeStream);
-    decodeAnalyser=decodeAudioCtx.createAnalyser();
-    decodeAnalyser.fftSize=512;
-    decodeAudioSource.connect(decodeAnalyser);
+      micStream=await navigator.mediaDevices.getUserMedia({
+        audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+        video:false
+      });
+    } catch(e){
+      setDecodeStatus("","Mic error: "+e.message);return;
+    }
+    audioSourceDec=audioCtxDec.createMediaStreamSource(micStream);
+    analyserDec=audioCtxDec.createAnalyser();analyserDec.fftSize=512;
+    audioSourceDec.connect(analyserDec);
     decodeRunning=true;
-    // Calibrate
     calibrating=true;calibStart=Date.now();calibSamples=[];
     calibRow.style.display="flex";calibFill.style.width="0%";
-    setDecodeStatus("calibrating","Calibrating noise floor…");
-    startAudioLoop(decodeAnalyser);
+    setDecodeStatus("calibrating","Calibrating…");meterLabel.textContent="Calibrating…";
+    startAudioLoop(analyserDec);
 
-  } else { // file
-    if(!decodeAudioBuffer){setDecodeStatus("","Load an audio file first");return;}
-    if(!decodeAudioCtx)decodeAudioCtx=new AC();
-    const src=decodeAudioCtx.createBufferSource();
-    src.buffer=decodeAudioBuffer;
-    decodeAnalyser=decodeAudioCtx.createAnalyser();
-    decodeAnalyser.fftSize=512;
-    src.connect(decodeAnalyser);src.connect(decodeAudioCtx.destination);
-    decodeAudioSource=src;src.start();
-    src.onended=()=>stopDecoder();
+  } else {
+    // ── FILE SOURCE ──
+    if(!audioBufferDec){setDecodeStatus("","Load a file first");return;}
+    if(!audioCtxDec)audioCtxDec=new AC();
+    if(audioCtxDec.state==="suspended")await audioCtxDec.resume();
+    const src=audioCtxDec.createBufferSource();
+    src.buffer=audioBufferDec;
+    analyserDec=audioCtxDec.createAnalyser();analyserDec.fftSize=512;
+    src.connect(analyserDec);src.connect(audioCtxDec.destination);
+    audioSourceDec=src;src.start();src.onended=()=>stopDecoder();
     decodeRunning=true;
     calibrating=true;calibStart=Date.now();calibSamples=[];
     calibRow.style.display="flex";calibFill.style.width="0%";
-    setDecodeStatus("calibrating","Calibrating…");
-    startAudioLoop(decodeAnalyser);
+    setDecodeStatus("calibrating","Calibrating…");meterLabel.textContent="Calibrating…";
+    startAudioLoop(analyserDec);
   }
 
   decodeStartBtn.textContent="■ Stop";decodeStartBtn.classList.remove("primary");decodeStartBtn.classList.add("danger");
-  meterLabel.textContent="Calibrating…";
 }
 
 function stopDecoder(){
-  if(!decodeRunning)return;
+  if(!decodeRunning&&!camStream&&!micStream)return;
   decodeRunning=false;
-  if(decodeAnimFrame)cancelAnimationFrame(decodeAnimFrame);
-  if(camAnimFrame)cancelAnimationFrame(camAnimFrame);
-  if(decodeStream){decodeStream.getTracks().forEach(t=>t.stop());decodeStream=null;}
+  if(audioRafId){cancelAnimationFrame(audioRafId);audioRafId=null;}
+  if(camRafId){cancelAnimationFrame(camRafId);camRafId=null;}
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;cameraVideo.srcObject=null;}
-  if(decodeAudioSource){try{decodeAudioSource.disconnect();}catch{}}
-  if(decodeAnalyser){try{decodeAnalyser.disconnect();}catch{}}
-  decodeAudioSource=null;decodeAnalyser=null;
+  if(audioSourceDec){try{audioSourceDec.disconnect();}catch{}audioSourceDec=null;}
+  if(analyserDec){try{analyserDec.disconnect();}catch{}analyserDec=null;}
   clearDecodeTimes();calibrating=false;calibRow.style.display="none";
   decodeStartBtn.textContent="▶ Start";decodeStartBtn.classList.add("primary");decodeStartBtn.classList.remove("danger");
-  setDecodeStatus("","Idle");setTx(false,"rx");
-  meterLabel.textContent="Stopped";
+  setDecodeStatus("","Idle");setTx(false,"rx");meterLabel.textContent="Idle";
   // clear canvas
   const W=signalCanvas.width/(window.devicePixelRatio||1),H=signalCanvas.height/(window.devicePixelRatio||1);
   sCtx.clearRect(0,0,W,H);sCtx.fillStyle="#0c0e0d";sCtx.fillRect(0,0,W,H);
@@ -994,9 +962,9 @@ decodeClearBtn.addEventListener("click",()=>{
   pillDot.textContent="—";pillDash.textContent="—";pillWpm.textContent="—";
 });
 
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // TEST TAB
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 let quizWord=QUIZ_WORDS[0],quizCorrect=0,quizTotal=0,quizPlaying=false,quizRevealed=false,quizAbort=null;
 const quizMorseEl=document.getElementById("quizMorse"),quizAnswerEl=document.getElementById("quizAnswer"),quizScoreEl=document.getElementById("quizScore");
 const quizRevBtn=document.getElementById("quizRevealBtn"),quizGotBtn=document.getElementById("quizGotBtn"),quizMissBtn=document.getElementById("quizMissBtn"),quizPlayBtn=document.getElementById("quizPlayBtn");
@@ -1007,7 +975,7 @@ function renderQuiz(){
   quizRevBtn.style.display=quizRevealed?"none":"";quizGotBtn.style.display=quizRevealed?"":"none";quizMissBtn.style.display=quizRevealed?"":"none";
   quizScoreEl.innerHTML=`Score: <span>${quizCorrect}/${quizTotal}</span>`;
 }
-function nextQuiz(correct){if(correct!==null){quizCorrect+=correct?1:0;quizTotal++;}quizWord=QUIZ_WORDS[Math.floor(Math.random()*QUIZ_WORDS.length)];quizRevealed=false;renderQuiz();}
+function nextQuiz(c){if(c!==null){quizCorrect+=c?1:0;quizTotal++;}quizWord=QUIZ_WORDS[Math.floor(Math.random()*QUIZ_WORDS.length)];quizRevealed=false;renderQuiz();}
 quizPlayBtn.addEventListener("click",async()=>{
   if(quizPlaying){quizAbort&&quizAbort.abort();return;}
   quizPlaying=true;quizPlayBtn.textContent="■ Stop";quizPlayBtn.classList.remove("primary");setTx(true);
@@ -1021,9 +989,9 @@ quizRevBtn.addEventListener("click",()=>{quizRevealed=true;renderQuiz();});
 quizGotBtn.addEventListener("click",()=>nextQuiz(true));quizMissBtn.addEventListener("click",()=>nextQuiz(false));
 document.getElementById("quizSkipBtn").addEventListener("click",()=>nextQuiz(null));
 
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 // LEARN TAB
-// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 const learnGrid=document.getElementById("learnGrid");let playingChar=null;
 Object.entries(MORSE).forEach(([char,code])=>{
   const card=document.createElement("div");card.className="learn-card";
