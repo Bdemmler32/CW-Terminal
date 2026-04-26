@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CW · Terminal — Morse Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0c0e0d;
+  --surface:    #121412;
+  --panel:      #181c19;
+  --panel2:     #1e231f;
+  --border:     #28302a;
+  --amber:      #e8a627;
+  --amber-dim:  #6e4f18;
+  --amber-glow: rgba(232,166,39,0.13);
+  --green:      #4ade80;
+  --green-dim:  #183d28;
+  --red:        #f87171;
+  --red-dim:    #3d1a1a;
+  --muted:      #485a4b;
+  --text:       #c4d6c6;
+  --mono:       'Share Tech Mono', monospace;
+  --display:    'Teko', sans-serif;
+  --r-sm: 7px; --r-md: 11px; --r-lg: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.5rem 1rem 4rem;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.055) 2px, rgba(0,0,0,0.055) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.app { width: 100%; max-width: 680px; display: flex; flex-direction: column; }
+
+/* ── HEADER ── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 1rem; margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-family: var(--display); font-size: 2.6rem; font-weight: 600; letter-spacing: 0.1em; color: var(--amber); line-height: 1; text-transform: uppercase; }
+.logo em { color: var(--muted); font-style: normal; font-weight: 300; }
+.signal-row { display: flex; align-items: center; gap: 0.45rem; font-size: 0.62rem; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+.signal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2.2s ease-in-out infinite; flex-shrink: 0; transition: background 0.05s, box-shadow 0.05s; }
+.signal-dot.tx { background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: none; }
+.signal-dot.rx { background: var(--red); box-shadow: 0 0 12px var(--red); animation: none; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.22} }
+
+/* ── NAV ── */
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 1rem; }
+.nav-btn {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
+  color: var(--muted); font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 0.55rem 0.25rem; cursor: pointer; transition: all 0.14s;
+  display: flex; align-items: center; justify-content: center; gap: 0.25rem;
+}
+.nav-btn:hover { background: var(--panel); color: var(--text); border-color: var(--amber-dim); }
+.nav-btn.active { background: var(--panel); color: var(--amber); border-color: var(--amber-dim); box-shadow: 0 0 0 1px var(--amber-dim), inset 0 1px 0 rgba(232,166,39,0.08); }
+
+/* ── PANEL ── */
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.tab-content { display: none; flex-direction: column; gap: 0.9rem; flex: 1; }
+.tab-content.active { display: flex; }
+.field-label { font-size: 0.58rem; letter-spacing: 0.26em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; }
+
+/* ── INPUTS / OUTPUTS ── */
+.text-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-family: var(--mono); font-size: 1rem; padding: 0.7rem 0.9rem; resize: none; outline: none; line-height: 1.6; transition: border-color 0.14s; }
+.text-input:focus { border-color: var(--amber-dim); }
+.text-input::placeholder { color: var(--muted); }
+.morse-display { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.7rem 0.9rem; font-size: 1.25rem; letter-spacing: 0.28em; color: var(--amber); min-height: 3.2rem; line-height: 1.9; word-break: break-all; }
+.morse-display.dim { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.14em; display: flex; align-items: center; }
+.sym-active { color: #fff !important; text-shadow: 0 0 8px var(--amber); }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.btn { background: transparent; border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--muted); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.48rem 0.9rem; cursor: pointer; transition: all 0.14s; user-select: none; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--amber-dim); color: var(--amber); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn.primary { border-color: var(--amber-dim); color: var(--amber); background: var(--amber-glow); }
+.btn.primary:hover:not(:disabled) { background: rgba(232,166,39,0.22); }
+.btn.success { border-color: var(--green-dim); color: var(--green); background: rgba(74,222,128,0.06); }
+.btn.success:hover { background: rgba(74,222,128,0.14); }
+.btn.danger { border-color: var(--red-dim); color: var(--red); background: rgba(248,113,113,0.06); }
+.btn.danger:hover { background: rgba(248,113,113,0.14); }
+
+/* ── SPEED ── */
+.speed-row { display: flex; align-items: center; gap: 0.75rem; }
+.speed-label { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.speed-val { color: var(--amber); font-size: 0.72rem; min-width: 3.8rem; text-align: right; }
+input[type=range] { -webkit-appearance: none; flex: 1; height: 2px; background: var(--border); outline: none; border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--amber); border-radius: 50%; cursor: pointer; box-shadow: 0 0 5px rgba(232,166,39,0.4); }
+
+/* ── KEY TAB ── */
+.key-decoded { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.6rem 0.9rem; font-family: var(--display); font-size: 2rem; font-weight: 500; letter-spacing: 0.18em; color: var(--text); min-height: 3.2rem; word-break: break-all; line-height: 1.4; }
+.key-decoded .pending { color: var(--amber); opacity: 0.7; }
+.key-tape { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.7rem 0.9rem; min-height: 2.8rem; font-size: 1.15rem; letter-spacing: 0.25em; color: var(--amber); word-break: break-all; line-height: 1.7; }
+.key-tape.dim { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.14em; display: flex; align-items: center; }
+.key-center { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; flex: 1; justify-content: center; padding: 0.5rem 0; }
+.key-btn {
+  width: 210px; height: 90px; border-radius: 45px;
+  border: 2.5px solid var(--amber-dim);
+  background: radial-gradient(ellipse at 42% 34%, #28200e, #131108);
+  box-shadow: 0 7px 0 #060604, 0 9px 22px rgba(0,0,0,0.75), inset 0 1px 0 rgba(232,166,39,0.1);
+  cursor: pointer; transition: transform 0.06s ease, box-shadow 0.06s ease, border-color 0.06s ease, background 0.06s ease;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.25em; color: var(--amber-dim);
+  text-transform: uppercase; user-select: none; -webkit-user-select: none; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent;
+}
+.key-btn.pressed { transform: translateY(6px); box-shadow: 0 1px 0 #060604, 0 2px 6px rgba(0,0,0,0.75), inset 0 2px 6px rgba(0,0,0,0.5); background: radial-gradient(ellipse at 42% 34%, #3a2c0e, #1c1608); border-color: var(--amber); color: var(--amber); }
+.key-hint { font-size: 0.57rem; letter-spacing: 0.17em; color: var(--muted); text-transform: uppercase; text-align: center; line-height: 2; }
+.key-actions { display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; }
+.key-actions-right { display: flex; gap: 0.5rem; }
+.key-char-count { font-size: 0.58rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+
+/* ── TEST (RECEIVE) TAB ── */
+.quiz-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 1.25rem 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; flex: 1; }
+.quiz-label { font-size: 0.58rem; letter-spacing: 0.24em; color: var(--muted); text-transform: uppercase; }
+.quiz-morse { font-size: 1.5rem; letter-spacing: 0.3em; color: var(--amber); text-align: center; line-height: 1.9; min-height: 3.5rem; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; }
+.quiz-answer { font-family: var(--display); font-size: 3.2rem; font-weight: 500; letter-spacing: 0.2em; color: var(--green); min-height: 4rem; display: flex; align-items: center; }
+.quiz-score { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+.quiz-score span { color: var(--green); }
+
+/* ── DECODE TAB ── */
+.decode-source-row { display: flex; gap: 6px; }
+.source-btn {
+  flex: 1; padding: 0.6rem; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--muted); font-family: var(--mono); font-size: 0.65rem;
+  letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: all 0.14s;
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+}
+.source-btn:hover { border-color: var(--amber-dim); color: var(--text); }
+.source-btn.active { border-color: var(--amber-dim); color: var(--amber); background: var(--amber-glow); }
+.source-icon { font-size: 1.4rem; }
+
+/* Waveform canvas */
+.waveform-wrap {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  height: 72px;
+}
+#waveformCanvas { display: block; width: 100%; height: 100%; }
+.waveform-level {
+  position: absolute; top: 50%; left: 0; right: 0; height: 2px;
+  background: var(--amber-dim); transform: translateY(-50%);
+  pointer-events: none; opacity: 0.5;
+}
+/* tone indicator bar at bottom of waveform */
+.tone-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+  background: var(--border); border-radius: 0;
+}
+.tone-bar-fill {
+  height: 100%; background: var(--amber); width: 0%;
+  transition: width 0.05s, background 0.05s;
+  border-radius: 0;
+}
+.tone-bar-fill.active { background: var(--green); }
+
+/* FFT display */
+.fft-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; height: 48px; }
+#fftCanvas { display: block; width: 100%; height: 100%; }
+
+/* Decoded output */
+.decode-output-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+.decode-tape {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 0.55rem 0.8rem; font-size: 1rem; letter-spacing: 0.22em;
+  color: var(--amber); min-height: 2.4rem; line-height: 1.7; word-break: break-all;
+}
+.decode-tape.dim { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.14em; display: flex; align-items: center; }
+.decode-text {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 0.6rem 0.9rem; font-family: var(--display); font-size: 2rem; font-weight: 500;
+  letter-spacing: 0.18em; color: var(--text); min-height: 3rem; word-break: break-all; line-height: 1.4;
+}
+.decode-text.dim { font-size: 0.9rem; font-family: var(--mono); color: var(--muted); letter-spacing: 0.1em; display: flex; align-items: center; }
+
+/* sensitivity row */
+.sens-row { display: flex; align-items: center; gap: 0.75rem; }
+.sens-label { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.sens-val { color: var(--amber); font-size: 0.72rem; min-width: 2rem; text-align: right; }
+
+/* Status badge */
+.decode-status {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.6rem; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase;
+}
+.decode-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: all 0.1s; }
+.decode-status-dot.listening { background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 0.8s ease-in-out infinite; }
+.decode-status-dot.tone { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: none; }
+
+/* file upload zone */
+.upload-zone {
+  border: 1px dashed var(--border); border-radius: var(--r-sm);
+  padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.14s;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+}
+.upload-zone:hover { border-color: var(--amber-dim); background: var(--amber-glow); }
+.upload-zone.has-file { border-color: var(--amber-dim); border-style: solid; }
+.upload-icon { font-size: 1.8rem; color: var(--muted); }
+.upload-label { font-size: 0.65rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.upload-name { font-size: 0.72rem; color: var(--amber); }
+#fileInput { display: none; }
+
+/* ── LEARN TAB ── */
+.learn-subtabs { display: flex; gap: 4px; margin-bottom: 0.2rem; flex-wrap: wrap; }
+.learn-sub-btn { background: transparent; border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--muted); font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.38rem 0.75rem; cursor: pointer; transition: all 0.14s; }
+.learn-sub-btn:hover { border-color: var(--amber-dim); color: var(--text); }
+.learn-sub-btn.active { border-color: var(--amber-dim); color: var(--amber); background: var(--amber-glow); }
+.learn-panel { display: none; flex-direction: column; gap: 0.8rem; }
+.learn-panel.active { display: flex; }
+.learn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 5px; }
+.learn-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.5rem 0.2rem; text-align: center; cursor: pointer; transition: all 0.14s; }
+.learn-card:hover { border-color: var(--amber-dim); background: var(--amber-glow); }
+.learn-card.playing { border-color: var(--amber); background: var(--amber-glow); }
+.learn-char { font-family: var(--display); font-size: 1.5rem; font-weight: 500; color: var(--text); line-height: 1; margin-bottom: 0.15rem; }
+.learn-code { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--amber); }
+
+/* ── GUIDE ── */
+.guide { display: flex; flex-direction: column; gap: 1.5rem; }
+.guide-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.guide-section-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+.guide-section-icon { color: var(--amber); font-size: 0.9rem; }
+.guide-section-title { font-family: var(--display); font-size: 1.1rem; font-weight: 500; color: var(--text); letter-spacing: 0.1em; text-transform: uppercase; }
+.guide-body { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.guide-p { font-size: 0.78rem; line-height: 1.85; color: var(--text); opacity: 0.85; }
+.guide-p strong { color: var(--amber); font-weight: normal; }
+.timing-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+.timing-table th { text-align: left; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+.timing-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid rgba(40,48,42,0.6); vertical-align: middle; }
+.timing-table tr:last-child td { border-bottom: none; }
+.timing-table .sym { color: var(--amber); letter-spacing: 0.2em; font-size: 1rem; }
+.timing-table .dur { color: var(--green); }
+.timing-table .desc { color: var(--muted); font-size: 0.68rem; }
+.timing-bar-row { display: flex; flex-direction: column; gap: 0.5rem; }
+.timing-bar-item { display: flex; align-items: center; gap: 0.6rem; }
+.timing-bar-name { font-size: 0.62rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; width: 4.5rem; flex-shrink: 0; }
+.timing-bar-track { flex: 1; height: 10px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.timing-bar-fill { height: 100%; border-radius: 3px; }
+.timing-bar-fill.dot  { background: var(--amber); width: 14.2%; }
+.timing-bar-fill.dash { background: var(--amber); width: 42.8%; }
+.timing-bar-fill.elem-gap { background: var(--muted); opacity: 0.5; width: 14.2%; }
+.timing-bar-fill.letter-gap { background: var(--muted); opacity: 0.5; width: 42.8%; }
+.timing-bar-fill.word-gap { background: var(--muted); opacity: 0.5; width: 100%; }
+.timing-bar-val { font-size: 0.6rem; color: var(--muted); width: 3rem; text-align: right; flex-shrink: 0; }
+.tips-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.tip-item { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.55rem 0.6rem; border-radius: var(--r-sm); background: rgba(255,255,255,0.02); border: 1px solid transparent; transition: border-color 0.14s; }
+.tip-item:hover { border-color: var(--border); }
+.tip-num { font-family: var(--display); font-size: 1.3rem; font-weight: 600; color: var(--amber-dim); line-height: 1; flex-shrink: 0; width: 1.5rem; text-align: center; margin-top: 0.1rem; }
+.tip-body { display: flex; flex-direction: column; gap: 0.2rem; }
+.tip-title { font-size: 0.72rem; color: var(--amber); letter-spacing: 0.08em; margin-bottom: 0.1rem; }
+.tip-text { font-size: 0.72rem; line-height: 1.7; color: var(--text); opacity: 0.8; }
+.abbr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 5px; }
+.abbr-card { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.45rem 0.6rem; }
+.abbr-code { font-size: 0.8rem; color: var(--amber); letter-spacing: 0.1em; margin-bottom: 0.15rem; }
+.abbr-meaning { font-size: 0.65rem; color: var(--muted); line-height: 1.4; }
+.practice-words { display: flex; flex-wrap: wrap; gap: 5px; }
+.practice-word { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.35rem 0.65rem; font-size: 0.72rem; letter-spacing: 0.1em; color: var(--text); cursor: pointer; transition: all 0.14s; }
+.practice-word:hover { border-color: var(--amber-dim); color: var(--amber); background: var(--amber-glow); }
+.callout { border-left: 3px solid var(--amber-dim); padding: 0.6rem 0.8rem; background: rgba(232,166,39,0.04); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 0.72rem; line-height: 1.75; color: var(--text); opacity: 0.9; }
+.callout strong { color: var(--amber); }
+
+/* ── FOOTER ── */
+.footer { margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.footer-text { font-size: 0.58rem; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+.wpm-pill { font-size: 0.58rem; letter-spacing: 0.14em; color: var(--green); border: 1px solid var(--green-dim); border-radius: var(--r-sm); padding: 0.12rem 0.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">CW<em>·</em>Terminal</div>
+    <div class="signal-row">
+      <div class="signal-dot" id="sigDot"></div>
+      <span id="sigLabel">Standby</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" data-tab="encode">⟶ Encode</button>
+    <button class="nav-btn"        data-tab="key">● Key</button>
+    <button class="nav-btn"        data-tab="decode">⬇ Decode</button>
+    <button class="nav-btn"        data-tab="test">⟵ Test</button>
+    <button class="nav-btn"        data-tab="learn">◈ Learn</button>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+
+    <!-- ── ENCODE ── -->
+    <div class="tab-content active" id="tab-encode">
+      <div>
+        <div class="field-label">Plain text</div>
+        <textarea class="text-input" id="encodeInput" rows="3" placeholder="Type a message to encode…"></textarea>
+      </div>
+      <div>
+        <div class="field-label">Morse output</div>
+        <div class="morse-display dim" id="morseOutput">— awaiting input —</div>
+      </div>
+      <div class="speed-row">
+        <span class="speed-label">Speed</span>
+        <input type="range" id="encodeWpm" min="5" max="40" value="15" />
+        <span class="speed-val" id="encodeWpmVal">15 WPM</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="transmitBtn">▶ Transmit</button>
+        <button class="btn" id="clearEncodeBtn">Clear</button>
+        <button class="btn" id="copyMorseBtn">Copy Morse</button>
+      </div>
+    </div>
+
+    <!-- ── KEY ── -->
+    <div class="tab-content" id="tab-key">
+      <div>
+        <div class="field-label">Decoded text</div>
+        <div class="key-decoded" id="keyDecoded">
+          <span style="color:var(--muted);font-size:1rem;letter-spacing:0.12em">— tap to transmit —</span>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Tape</div>
+        <div class="key-tape dim" id="keyTape">— dots &amp; dashes appear here —</div>
+      </div>
+      <div class="key-center">
+        <button class="key-btn" id="keyBtn">KEY</button>
+        <div class="key-hint">Hold · short = dot (·) · long = dash (−)<br>Pause between letters · longer pause = word space<br>Spacebar works too</div>
+      </div>
+      <div class="key-actions">
+        <span class="key-char-count" id="keyCharCount"></span>
+        <div class="key-actions-right">
+          <button class="btn" id="keyUndoBtn">⌫ Undo</button>
+          <button class="btn" id="keyClearBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DECODE ── -->
+    <div class="tab-content" id="tab-decode">
+
+      <!-- Source selector -->
+      <div>
+        <div class="field-label">Input source</div>
+        <div class="decode-source-row">
+          <button class="source-btn active" id="srcMic">
+            <span class="source-icon">🎙</span>
+            <span>Microphone</span>
+          </button>
+          <button class="source-btn" id="srcFile">
+            <span class="source-icon">📁</span>
+            <span>Audio File</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- File upload (hidden until file mode) -->
+      <div id="fileZoneWrap" style="display:none">
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">⬆</div>
+          <div class="upload-label">Click to upload or drag &amp; drop</div>
+          <div class="upload-label">MP3 · WAV · OGG · FLAC</div>
+          <div class="upload-name" id="uploadName" style="display:none"></div>
+        </div>
+        <input type="file" id="fileInput" accept="audio/*" />
+      </div>
+
+      <!-- Waveform -->
+      <div>
+        <div class="field-label">Signal · <span id="decodeFreqLabel" style="color:var(--amber)">—</span></div>
+        <div class="waveform-wrap">
+          <canvas id="waveformCanvas"></canvas>
+          <div class="tone-bar"><div class="tone-bar-fill" id="toneBarFill"></div></div>
+        </div>
+      </div>
+
+      <!-- FFT -->
+      <div>
+        <div class="field-label">Spectrum</div>
+        <div class="fft-wrap">
+          <canvas id="fftCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Sensitivity -->
+      <div class="sens-row">
+        <span class="sens-label">Sensitivity</span>
+        <input type="range" id="sensitivitySlider" min="1" max="100" value="30" />
+        <span class="sens-val" id="sensitivityVal">30</span>
+      </div>
+
+      <!-- Output -->
+      <div class="decode-output-wrap">
+        <div>
+          <div class="field-label">Tape</div>
+          <div class="decode-tape dim" id="decodeTape">— signal tape appears here —</div>
+        </div>
+        <div>
+          <div class="field-label">Decoded text</div>
+          <div class="decode-text dim" id="decodeText">— awaiting signal —</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="btn-row" style="justify-content:space-between;align-items:center">
+        <div class="decode-status">
+          <div class="decode-status-dot" id="decodeStatusDot"></div>
+          <span id="decodeStatusLabel">Idle</span>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn" id="decodeClearBtn">Clear</button>
+          <button class="btn primary" id="decodeStartBtn">▶ Start Listening</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TEST ── -->
+    <div class="tab-content" id="tab-test">
+      <div class="quiz-box">
+        <div class="quiz-label">Decode this signal</div>
+        <div class="quiz-morse" id="quizMorse"></div>
+        <div class="quiz-answer" id="quizAnswer">?</div>
+        <div class="quiz-score">Score: <span id="quizScore">0/0</span></div>
+      </div>
+      <div class="speed-row">
+        <span class="speed-label">Speed</span>
+        <input type="range" id="testWpm" min="5" max="30" value="15" />
+        <span class="speed-val" id="testWpmVal">15 WPM</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="quizPlayBtn">▶ Play</button>
+        <button class="btn" id="quizRevealBtn">Reveal</button>
+        <button class="btn success" id="quizGotBtn" style="display:none">✓ Got it</button>
+        <button class="btn" id="quizMissBtn" style="display:none">✗ Missed</button>
+        <button class="btn" id="quizSkipBtn">Skip</button>
+      </div>
+    </div>
+
+    <!-- ── LEARN ── -->
+    <div class="tab-content" id="tab-learn">
+      <div class="learn-subtabs">
+        <button class="learn-sub-btn active" data-sub="chart">Chart</button>
+        <button class="learn-sub-btn" data-sub="guide">Guide</button>
+        <button class="learn-sub-btn" data-sub="tips">Tips</button>
+        <button class="learn-sub-btn" data-sub="abbr">Common Codes</button>
+      </div>
+
+      <!-- CHART -->
+      <div class="learn-panel active" id="sub-chart">
+        <div class="field-label">Click any character to hear it</div>
+        <div class="learn-grid" id="learnGrid"></div>
+      </div>
+
+      <!-- GUIDE -->
+      <div class="learn-panel" id="sub-guide">
+        <div class="guide">
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">What is Morse Code?</span></div>
+            <div class="guide-body">
+              <p class="guide-p">Morse code is a method of encoding text using sequences of <strong>dots (·)</strong> and <strong>dashes (−)</strong>, originally developed for electric telegraph systems in the 1830s by Samuel Morse and Alfred Vail. The system assigns a unique pattern to each letter, digit, and punctuation mark.</p>
+              <p class="guide-p">In amateur radio (ham radio), Morse code transmitted via continuous wave radio signals is called <strong>CW</strong> — short for Continuous Wave. It remains in active use today, prized for its ability to cut through noise and interference that would render voice communications unintelligible.</p>
+              <div class="callout"><strong>Did you know?</strong> A skilled CW operator can hold a conversation at 20–30 WPM, roughly equivalent to a fast typist. The world record for receiving Morse code is over 75 WPM.</div>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">The Timing System</span></div>
+            <div class="guide-body">
+              <p class="guide-p">Everything in Morse code is based on a single unit of time — the duration of one <strong>dot</strong>. All other timings are multiples of this unit. At 15 WPM, one unit is approximately 80 ms.</p>
+              <table class="timing-table">
+                <thead><tr><th>Element</th><th>Duration</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="sym">·</td><td class="dur">1 unit</td><td class="desc">Dot — short signal</td></tr>
+                  <tr><td class="sym">−</td><td class="dur">3 units</td><td class="desc">Dash — long signal</td></tr>
+                  <tr><td class="sym" style="letter-spacing:0">·−</td><td class="dur">1 unit</td><td class="desc">Gap between elements within a letter</td></tr>
+                  <tr><td class="sym" style="letter-spacing:0"> </td><td class="dur">3 units</td><td class="desc">Gap between letters</td></tr>
+                  <tr><td class="sym" style="letter-spacing:0">&nbsp;</td><td class="dur">7 units</td><td class="desc">Gap between words</td></tr>
+                </tbody>
+              </table>
+              <div class="field-label" style="margin-top:0.3rem">Relative lengths at 15 WPM</div>
+              <div class="timing-bar-row">
+                <div class="timing-bar-item"><span class="timing-bar-name">Dot</span><div class="timing-bar-track"><div class="timing-bar-fill dot"></div></div><span class="timing-bar-val">80 ms</span></div>
+                <div class="timing-bar-item"><span class="timing-bar-name">Dash</span><div class="timing-bar-track"><div class="timing-bar-fill dash"></div></div><span class="timing-bar-val">240 ms</span></div>
+                <div class="timing-bar-item"><span class="timing-bar-name">Elem gap</span><div class="timing-bar-track"><div class="timing-bar-fill elem-gap"></div></div><span class="timing-bar-val">80 ms</span></div>
+                <div class="timing-bar-item"><span class="timing-bar-name">Letter gap</span><div class="timing-bar-track"><div class="timing-bar-fill letter-gap"></div></div><span class="timing-bar-val">240 ms</span></div>
+                <div class="timing-bar-item"><span class="timing-bar-name">Word gap</span><div class="timing-bar-track"><div class="timing-bar-fill word-gap"></div></div><span class="timing-bar-val">560 ms</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">How to Learn — The Koch Method</span></div>
+            <div class="guide-body">
+              <p class="guide-p">The most effective way to learn Morse code is the <strong>Koch method</strong>, developed by psychologist Ludwig Koch. The key insight: learn at your target speed from day one, but start with only two characters.</p>
+              <div class="callout"><strong>The golden rule:</strong> Never learn Morse code at a slow speed. If you learn at 5 WPM, you'll have to relearn at 15 WPM later. Start at 15–20 WPM from the very beginning, even if it feels impossible at first.</div>
+              <p class="guide-p">Begin with just <strong>K</strong> and <strong>M</strong>. Once you can copy them at 90% accuracy, add the next character in the Koch sequence.</p>
+              <p class="guide-p"><strong>Recommended Koch sequence:</strong> K M R S U A P T L O W I . N J E F 0 Y V G 5 / Q Z 9 H 3 8 B ? 4 2 7 C 1 6 X</p>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◎</span><span class="guide-section-title">Farnsworth Timing</span></div>
+            <div class="guide-body">
+              <p class="guide-p"><strong>Farnsworth spacing</strong> is a technique where individual characters are sent at full target speed (e.g. 20 WPM), but the gaps between letters and words are stretched — making it easier for beginners to process each character before the next one arrives.</p>
+              <p class="guide-p">A common starting point is <strong>character speed 20 WPM, effective speed 5 WPM</strong>. As you improve, you gradually tighten the gaps until character speed and effective speed match. This avoids the trap of learning at a slow character rate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIPS -->
+      <div class="learn-panel" id="sub-tips">
+        <div class="guide">
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">★</span><span class="guide-section-title">Best Practices for Learning</span></div>
+            <div class="guide-body">
+              <div class="tips-list">
+                <div class="tip-item"><div class="tip-num">1</div><div class="tip-body"><div class="tip-title">Learn by sound, not by sight</div><div class="tip-text">Don't stare at dot-dash charts and try to decode visually. Your brain needs to recognize each character as a sound pattern — like recognizing a spoken word. Close your eyes and listen.</div></div></div>
+                <div class="tip-item"><div class="tip-num">2</div><div class="tip-body"><div class="tip-title">Never spell out dit-dah in your head</div><div class="tip-text">Don't think "dit-dah = A". Instead, hear the rhythm as a unit. Experienced operators hear an entire letter, not its components. Say the letter immediately when you hear the sound, without analysis.</div></div></div>
+                <div class="tip-item"><div class="tip-num">3</div><div class="tip-body"><div class="tip-title">Practise every day — even just 15 minutes</div><div class="tip-text">Consistency beats intensity. Daily short sessions build lasting memory far more effectively than occasional long ones. Treat it like a musical instrument: daily practice is non-negotiable.</div></div></div>
+                <div class="tip-item"><div class="tip-num">4</div><div class="tip-body"><div class="tip-title">Copy by hand, on paper</div><div class="tip-text">Write each letter as you hear it, then move on. Don't try to go back and fix mistakes — keep up with the signal. This builds the reflex of immediate recognition and trains you to ignore errors gracefully.</div></div></div>
+                <div class="tip-item"><div class="tip-num">5</div><div class="tip-body"><div class="tip-title">Use a real paddle or straight key</div><div class="tip-text">Clicking a mouse is not the same as keying. A straight key builds the muscle memory and timing feel that makes sending accurate. Good sending teaches good receiving — you internalise the rhythm.</div></div></div>
+                <div class="tip-item"><div class="tip-num">6</div><div class="tip-body"><div class="tip-title">Learn common words as whole units</div><div class="tip-text">Words like THE, AND, OF are so common that experienced operators hear them as single patterns. Start building word-level recognition early. The brain will chunk these automatically with enough exposure.</div></div></div>
+                <div class="tip-item"><div class="tip-num">7</div><div class="tip-body"><div class="tip-title">Don't rush past your trouble characters</div><div class="tip-text">If you consistently stumble on C, F, or Q — isolate them. Run sessions with only those characters until they become automatic. Glossing over weak spots leaves permanent gaps.</div></div></div>
+                <div class="tip-item"><div class="tip-num">8</div><div class="tip-body"><div class="tip-title">Sending accuracy matters more than speed</div><div class="tip-text">A perfectly spaced slow signal is better than a sloppy fast one. Other operators can adjust to your speed — but they can't fix your bad timing. Good rhythm is the foundation everything else is built on.</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">▶</span><span class="guide-section-title">Good Practice Words</span></div>
+            <div class="guide-body">
+              <p class="guide-p">These words use only the most common Morse characters. Click any to hear it.</p>
+              <div class="practice-words" id="practiceWords"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMON CODES -->
+      <div class="learn-panel" id="sub-abbr">
+        <div class="guide">
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◉</span><span class="guide-section-title">Q-Codes</span></div>
+            <div class="guide-body">
+              <p class="guide-p">Q-codes are three-letter codes beginning with Q used in ham radio to convey common messages quickly. They originate from telegraph shorthand.</p>
+              <div class="abbr-grid">
+                <div class="abbr-card"><div class="abbr-code">QSL</div><div class="abbr-meaning">I acknowledge receipt / confirmation card</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRZ</div><div class="abbr-meaning">Who is calling me?</div></div>
+                <div class="abbr-card"><div class="abbr-code">QTH</div><div class="abbr-meaning">My location is…</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRM</div><div class="abbr-meaning">I am being interfered with</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRN</div><div class="abbr-meaning">I am troubled by static</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRP</div><div class="abbr-meaning">Reduce power / low-power operation</div></div>
+                <div class="abbr-card"><div class="abbr-code">QSB</div><div class="abbr-meaning">Your signals are fading</div></div>
+                <div class="abbr-card"><div class="abbr-code">QSY</div><div class="abbr-meaning">Change to another frequency</div></div>
+                <div class="abbr-card"><div class="abbr-code">QSO</div><div class="abbr-meaning">A radio contact / conversation</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRX</div><div class="abbr-meaning">Stand by / wait</div></div>
+                <div class="abbr-card"><div class="abbr-code">QRO</div><div class="abbr-meaning">Increase power</div></div>
+                <div class="abbr-card"><div class="abbr-code">QTR</div><div class="abbr-meaning">The time is…</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◈</span><span class="guide-section-title">Common CW Abbreviations</span></div>
+            <div class="guide-body">
+              <p class="guide-p">These shorthand abbreviations are used universally in CW (Morse code) contacts.</p>
+              <div class="abbr-grid">
+                <div class="abbr-card"><div class="abbr-code">CQ</div><div class="abbr-meaning">General call — anyone respond</div></div>
+                <div class="abbr-card"><div class="abbr-code">DE</div><div class="abbr-meaning">From (identifies the sender)</div></div>
+                <div class="abbr-card"><div class="abbr-code">73</div><div class="abbr-meaning">Best regards</div></div>
+                <div class="abbr-card"><div class="abbr-code">88</div><div class="abbr-meaning">Love and kisses</div></div>
+                <div class="abbr-card"><div class="abbr-code">OM</div><div class="abbr-meaning">Old man (male operator)</div></div>
+                <div class="abbr-card"><div class="abbr-code">YL</div><div class="abbr-meaning">Young lady (female operator)</div></div>
+                <div class="abbr-card"><div class="abbr-code">XYL</div><div class="abbr-meaning">Wife (ex-young lady)</div></div>
+                <div class="abbr-card"><div class="abbr-code">DX</div><div class="abbr-meaning">Distant station</div></div>
+                <div class="abbr-card"><div class="abbr-code">PSE</div><div class="abbr-meaning">Please</div></div>
+                <div class="abbr-card"><div class="abbr-code">TNX / TU</div><div class="abbr-meaning">Thanks / thank you</div></div>
+                <div class="abbr-card"><div class="abbr-code">UR</div><div class="abbr-meaning">Your</div></div>
+                <div class="abbr-card"><div class="abbr-code">RST</div><div class="abbr-meaning">Signal report (readability, strength, tone)</div></div>
+                <div class="abbr-card"><div class="abbr-code">FB</div><div class="abbr-meaning">Fine business (great / excellent)</div></div>
+                <div class="abbr-card"><div class="abbr-code">AGN</div><div class="abbr-meaning">Again (please repeat)</div></div>
+                <div class="abbr-card"><div class="abbr-code">HI</div><div class="abbr-meaning">Laughter</div></div>
+                <div class="abbr-card"><div class="abbr-code">WX</div><div class="abbr-meaning">Weather</div></div>
+                <div class="abbr-card"><div class="abbr-code">NR</div><div class="abbr-meaning">Number</div></div>
+                <div class="abbr-card"><div class="abbr-code">K</div><div class="abbr-meaning">Go ahead (any station)</div></div>
+                <div class="abbr-card"><div class="abbr-code">KN</div><div class="abbr-meaning">Go ahead (specific station only)</div></div>
+                <div class="abbr-card"><div class="abbr-code">SK</div><div class="abbr-meaning">End of contact</div></div>
+                <div class="abbr-card"><div class="abbr-code">AR</div><div class="abbr-meaning">End of message</div></div>
+                <div class="abbr-card"><div class="abbr-code">BT</div><div class="abbr-meaning">Pause / break (=)</div></div>
+                <div class="abbr-card"><div class="abbr-code">SOS</div><div class="abbr-meaning">International distress signal</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="guide-section">
+            <div class="guide-section-header"><span class="guide-section-icon">◷</span><span class="guide-section-title">RST Signal Report</span></div>
+            <div class="guide-body">
+              <p class="guide-p">RST is a standardised system for reporting signal quality. CW contacts use all three numbers.</p>
+              <table class="timing-table">
+                <thead><tr><th>Letter</th><th>Meaning</th><th>Scale</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:var(--amber)">R</td><td class="desc">Readability</td><td class="dur">1–5 (1=unreadable, 5=perfect)</td></tr>
+                  <tr><td style="color:var(--amber)">S</td><td class="desc">Signal Strength</td><td class="dur">1–9 (1=faint, 9=extremely strong)</td></tr>
+                  <tr><td style="color:var(--amber)">T</td><td class="desc">Tone (CW only)</td><td class="dur">1–9 (1=rough AC, 9=pure DC note)</td></tr>
+                </tbody>
+              </table>
+              <div class="callout"><strong>Example:</strong> "599" (five-nine-nine) is the most common CW signal report, meaning perfectly readable, extremely strong, perfect tone — often sent as a courtesy even when conditions are poor.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /tab-learn -->
+
+  </div><!-- /panel -->
+
+  <div class="footer">
+    <span class="footer-text">International Morse Code · ITU-R M.1677</span>
+    <span class="wpm-pill" id="footerWpm">15 WPM</span>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ─── MORSE DATA ──────────────────────────────────────────────────────────────
+const MORSE = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",
+  J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",
+  S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-",
+  "5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  ".":".-.-.-",",":"--..--","?":"..--..","/":"-..-.","=":"-...-","!":"-.-.--"
+};
+const MORSE_REV = Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+const toMorse = t => t.toUpperCase().split("").map(c=>c===" "?"   ":(MORSE[c]?MORSE[c]+" ":"")).join("").trim();
+const QUIZ_WORDS = ["SOS","CQ","HI","TNX","QSL","73","DE","OM","YL","DX","CW","QRP","AGN","PSE","QRN","FB","NR","RST","WX","VY","SK","AR","THE","AND"];
+const PRACTICE_WORDS = ["MORSE","CODE","RADIO","HELLO","WORLD","TEST","SEND","EASY","SLOW","FAST","STOP","CALL","WAVE","ECHO","KITE","MAST"];
+
+// ─── AUDIO ENGINE ─────────────────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let _ctx = null;
+function getCtx() { if (!_ctx) _ctx = new AudioCtx(); return _ctx; }
+
+let _osc=null,_gain=null;
+function startTone(){if(_osc)return;const c=getCtx();_gain=c.createGain();_gain.gain.setValueAtTime(0,c.currentTime);_gain.gain.linearRampToValueAtTime(0.35,c.currentTime+0.006);_gain.connect(c.destination);_osc=c.createOscillator();_osc.type="sine";_osc.frequency.value=620;_osc.connect(_gain);_osc.start();}
+function stopTone(){if(!_gain||!_osc)return;const c=getCtx();_gain.gain.setValueAtTime(_gain.gain.value,c.currentTime);_gain.gain.linearRampToValueAtTime(0,c.currentTime+0.008);const o=_osc;_osc=null;_gain=null;setTimeout(()=>{try{o.stop();}catch{}},15);}
+
+function beep(ctx,dur){const g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(0.35,ctx.currentTime+0.005);g.gain.setValueAtTime(0.35,ctx.currentTime+dur-0.005);g.gain.linearRampToValueAtTime(0,ctx.currentTime+dur);g.connect(ctx.destination);const o=ctx.createOscillator();o.type="sine";o.frequency.value=620;o.connect(g);o.start(ctx.currentTime);o.stop(ctx.currentTime+dur);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+let _playAbort=null;
+async function playMorse(str,wpm,onSym,abortSig){
+  const ctx=getCtx(),dot=1200/wpm;
+  let i=0;
+  for(const c of str.split("")){
+    if(abortSig&&abortSig.aborted)break;
+    if(c==="."){if(onSym)onSym(i++);beep(ctx,dot/1000);await sleep(dot);await sleep(dot);}
+    else if(c==="-"){if(onSym)onSym(i++);beep(ctx,(dot*3)/1000);await sleep(dot*3);await sleep(dot);}
+    else if(c===" "){if(onSym)onSym(i++);await sleep(dot*2);}
+  }
+}
+
+// ─── GLOBAL STATE ─────────────────────────────────────────────────────────────
+let currentTab="encode",wpm=15;
+
+// ─── SIGNAL INDICATOR ─────────────────────────────────────────────────────────
+const sigDot=document.getElementById("sigDot"),sigLabel=document.getElementById("sigLabel");
+let _txCount=0;
+function setTx(on,mode="tx"){
+  _txCount=Math.max(0,_txCount+(on?1:-1));
+  const active=_txCount>0;
+  sigDot.className="signal-dot"+(active?" "+mode:"");
+  sigLabel.textContent=active?(mode==="rx"?"Receiving":"Transmitting"):"Standby";
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────────
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const tab=btn.dataset.tab;
+    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+    document.getElementById("tab-"+tab).classList.add("active");
+    if(currentTab==="decode")stopDecoder();
+    currentTab=tab;
+    stopTone();keyPressed=false;pressStart=null;
+    clearTimeout(letterTimer);clearTimeout(wordTimer);
+    document.getElementById("keyBtn").classList.remove("pressed");
+  });
+});
+
+// ─── LEARN SUB-TABS ───────────────────────────────────────────────────────────
+document.querySelectorAll(".learn-sub-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const sub=btn.dataset.sub;
+    document.querySelectorAll(".learn-sub-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".learn-panel").forEach(p=>p.classList.remove("active"));
+    document.getElementById("sub-"+sub).classList.add("active");
+  });
+});
+
+// ─── WPM SLIDERS ──────────────────────────────────────────────────────────────
+function updateWpm(v){wpm=v;document.getElementById("footerWpm").textContent=v+" WPM";}
+document.getElementById("encodeWpm").addEventListener("input",e=>{updateWpm(+e.target.value);document.getElementById("encodeWpmVal").textContent=e.target.value+" WPM";});
+document.getElementById("testWpm").addEventListener("input",e=>{updateWpm(+e.target.value);document.getElementById("testWpmVal").textContent=e.target.value+" WPM";});
+
+// ─── ENCODE TAB ───────────────────────────────────────────────────────────────
+const encodeInput=document.getElementById("encodeInput"),morseOutput=document.getElementById("morseOutput"),transmitBtn=document.getElementById("transmitBtn");
+let encodeSpans=[],encodePlaying=false;
+
+encodeInput.addEventListener("input",()=>{
+  const txt=encodeInput.value;
+  if(!txt.trim()){morseOutput.innerHTML="— awaiting input —";morseOutput.classList.add("dim");encodeSpans=[];return;}
+  const m=toMorse(txt);morseOutput.classList.remove("dim");encodeSpans=[];morseOutput.innerHTML="";
+  m.split("").forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;morseOutput.appendChild(sp);encodeSpans.push(sp);});
+});
+
+transmitBtn.addEventListener("click",async()=>{
+  if(encodePlaying){_playAbort&&_playAbort.abort();return;}
+  const m=toMorse(encodeInput.value);if(!m)return;
+  encodePlaying=true;transmitBtn.textContent="■ Stop";transmitBtn.classList.remove("primary");setTx(true);
+  const ctrl=new AbortController();_playAbort=ctrl;
+  await playMorse(m,wpm,i=>{encodeSpans.forEach(s=>s.classList.remove("sym-active"));if(encodeSpans[i])encodeSpans[i].classList.add("sym-active");},ctrl.signal);
+  encodeSpans.forEach(s=>s.classList.remove("sym-active"));
+  encodePlaying=false;transmitBtn.textContent="▶ Transmit";transmitBtn.classList.add("primary");setTx(false);
+});
+document.getElementById("clearEncodeBtn").addEventListener("click",()=>{encodeInput.value="";morseOutput.innerHTML="— awaiting input —";morseOutput.classList.add("dim");encodeSpans=[];});
+document.getElementById("copyMorseBtn").addEventListener("click",()=>{const m=toMorse(encodeInput.value);if(m)navigator.clipboard.writeText(m).catch(()=>{});});
+
+// ─── KEY TAB ──────────────────────────────────────────────────────────────────
+const keyBtn=document.getElementById("keyBtn"),keyDecoded=document.getElementById("keyDecoded"),keyTape=document.getElementById("keyTape"),keyCount=document.getElementById("keyCharCount");
+let keyPressed=false,pressStart=null,currentSyms=[],committedLetters=[],letterTimer=null,wordTimer=null;
+const DOT_MS=160,LETTER_GAP=600,WORD_GAP=1400;
+function clearKeyTimers(){clearTimeout(letterTimer);clearTimeout(wordTimer);}
+function commitLetter(syms){if(!syms.length)return;const code=syms.join("");committedLetters.push({syms:code,letter:MORSE_REV[code]||"?"});currentSyms=[];renderKey();}
+function renderKey(){
+  const text=committedLetters.map(l=>l.letter).join(""),pending=currentSyms.length>0?(MORSE_REV[currentSyms.join("")]||"·"):"";
+  keyDecoded.innerHTML=(!text&&!pending)?'<span style="color:var(--muted);font-size:1rem;letter-spacing:0.12em">— tap to transmit —</span>':(text||"")+(pending?`<span class="pending"> ${pending}</span>`:"");
+  const tape=committedLetters.map(l=>l.syms===" "?"  ":l.syms+" ").join("")+currentSyms.join("");
+  if(!tape.trim()){keyTape.innerHTML="— dots &amp; dashes appear here —";keyTape.classList.add("dim");}
+  else{keyTape.textContent=tape;keyTape.classList.remove("dim");}
+  const chars=committedLetters.filter(l=>l.letter!==" ").length;
+  keyCount.textContent=chars>0?`${chars} char${chars!==1?"s":""}`:"";
+}
+function keyDown(){if(keyPressed)return;keyPressed=true;pressStart=Date.now();clearKeyTimers();keyBtn.classList.add("pressed");keyBtn.textContent="· · ·";setTx(true);startTone();}
+function keyUp(){
+  if(!keyPressed||pressStart===null)return;
+  const held=Date.now()-pressStart;pressStart=null;keyPressed=false;keyBtn.classList.remove("pressed");keyBtn.textContent="KEY";setTx(false);stopTone();
+  const sym=held<DOT_MS?".":"-";currentSyms.push(sym);clearKeyTimers();
+  const snap=[...currentSyms];
+  letterTimer=setTimeout(()=>commitLetter(snap),LETTER_GAP);
+  wordTimer=setTimeout(()=>{committedLetters.push({syms:" ",letter:" "});renderKey();},WORD_GAP);
+  renderKey();
+}
+keyBtn.addEventListener("mousedown",keyDown);keyBtn.addEventListener("mouseup",keyUp);keyBtn.addEventListener("mouseleave",()=>{if(keyPressed)keyUp();});
+keyBtn.addEventListener("touchstart",e=>{e.preventDefault();keyDown();});keyBtn.addEventListener("touchend",e=>{e.preventDefault();keyUp();});
+document.addEventListener("keydown",e=>{if(currentTab!=="key"||e.code!=="Space")return;e.preventDefault();keyDown();});
+document.addEventListener("keyup",e=>{if(currentTab!=="key"||e.code!=="Space")return;keyUp();});
+document.getElementById("keyUndoBtn").addEventListener("click",()=>{clearKeyTimers();currentSyms=[];if(committedLetters.length)committedLetters.pop();renderKey();});
+document.getElementById("keyClearBtn").addEventListener("click",()=>{clearKeyTimers();currentSyms=[];committedLetters=[];renderKey();});
+
+// ─── DECODE TAB ───────────────────────────────────────────────────────────────
+const waveformCanvas=document.getElementById("waveformCanvas"),fftCanvas=document.getElementById("fftCanvas");
+const wCtx=waveformCanvas.getContext("2d"),fCtx=fftCanvas.getContext("2d");
+const toneBarFill=document.getElementById("toneBarFill");
+const decodeTape=document.getElementById("decodeTape"),decodeText=document.getElementById("decodeText");
+const decodeStatusDot=document.getElementById("decodeStatusDot"),decodeStatusLabel=document.getElementById("decodeStatusLabel");
+const decodeFreqLabel=document.getElementById("decodeFreqLabel");
+const sensitivitySlider=document.getElementById("sensitivitySlider"),sensitivityVal=document.getElementById("sensitivityVal");
+const decodeStartBtn=document.getElementById("decodeStartBtn"),decodeClearBtn=document.getElementById("decodeClearBtn");
+const srcMic=document.getElementById("srcMic"),srcFile=document.getElementById("srcFile");
+const fileZoneWrap=document.getElementById("fileZoneWrap"),uploadZone=document.getElementById("uploadZone");
+const fileInput=document.getElementById("fileInput"),uploadName=document.getElementById("uploadName");
+
+let decodeMode="mic"; // "mic" | "file"
+let decodeRunning=false;
+let decodeAudioCtx=null,decodeAnalyser=null,decodeSource=null,decodeStream=null;
+let decodeAnimFrame=null;
+let decodeAudioBuffer=null;
+
+// Decode state machine
+let dToneOn=false,dToneStart=0,dSilenceStart=0;
+let dCurrentSyms=[],dCommitted=[],dDecodedWords=[];
+let dDotEst=80; // adaptive dot duration estimate (ms)
+let dToneHistory=[]; // recent tone durations for adaptive threshold
+
+// Sensitivity slider
+sensitivitySlider.addEventListener("input",()=>{sensitivityVal.textContent=sensitivitySlider.value;});
+
+// Source toggle
+srcMic.addEventListener("click",()=>{
+  if(decodeRunning)return;
+  decodeMode="mic";srcMic.classList.add("active");srcFile.classList.remove("active");
+  fileZoneWrap.style.display="none";
+});
+srcFile.addEventListener("click",()=>{
+  if(decodeRunning)return;
+  decodeMode="file";srcFile.classList.add("active");srcMic.classList.remove("active");
+  fileZoneWrap.style.display="";
+});
+
+// File upload
+uploadZone.addEventListener("click",()=>fileInput.click());
+uploadZone.addEventListener("dragover",e=>{e.preventDefault();uploadZone.style.borderColor="var(--amber)";});
+uploadZone.addEventListener("dragleave",()=>{uploadZone.style.borderColor="";});
+uploadZone.addEventListener("drop",e=>{e.preventDefault();uploadZone.style.borderColor="";if(e.dataTransfer.files[0])loadAudioFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener("change",()=>{if(fileInput.files[0])loadAudioFile(fileInput.files[0]);});
+
+async function loadAudioFile(file){
+  uploadName.textContent=file.name;uploadName.style.display="";uploadZone.classList.add("has-file");
+  const arrayBuf=await file.arrayBuffer();
+  if(!decodeAudioCtx)decodeAudioCtx=new AudioCtx();
+  decodeAudioBuffer=await decodeAudioCtx.decodeAudioData(arrayBuf);
+}
+
+// Resize canvases
+function resizeCanvases(){
+  const dpr=window.devicePixelRatio||1;
+  [waveformCanvas,fftCanvas].forEach(c=>{
+    const rect=c.parentElement.getBoundingClientRect();
+    c.width=rect.width*dpr;c.height=rect.height*dpr;
+    c.getContext("2d").scale(dpr,dpr);
+  });
+}
+window.addEventListener("resize",resizeCanvases);
+setTimeout(resizeCanvases,100);
+
+// Set decode status
+function setDecodeStatus(state,label){
+  decodeStatusDot.className="decode-status-dot"+(state?" "+state:"");
+  decodeStatusLabel.textContent=label;
+}
+
+// ── Core decoder: given an analyser, runs the decode loop ──
+function startDecodeLoop(analyser,sampleRate){
+  const fftSize=analyser.fftSize;
+  const freqData=new Uint8Array(analyser.frequencyBinCount);
+  const timeData=new Uint8Array(fftSize);
+  const W=waveformCanvas.width/(window.devicePixelRatio||1);
+  const H=waveformCanvas.height/(window.devicePixelRatio||1);
+  const FW=fftCanvas.width/(window.devicePixelRatio||1);
+  const FH=fftCanvas.height/(window.devicePixelRatio||1);
+
+  // Rolling waveform buffer
+  const waveHistory=new Float32Array(Math.floor(W));
+  let wavePtr=0;
+
+  // Tone detection state
+  let toneOn=false,toneStart=0,silenceStart=0;
+  let currentSyms=[],committed=[],words=[];
+  let dotEst=100; // ms
+  const LETTER_GAP_FACTOR=2.5,WORD_GAP_FACTOR=5;
+
+  // Adaptive sensitivity: threshold is fraction of recent peak energy
+  let peakEnergy=0;
+
+  function getEnergy(fd){
+    // Focus on the dominant frequency band using FFT
+    // Find peak bin in 200–3000 Hz range
+    const binHz=sampleRate/fftSize;
+    const lo=Math.floor(200/binHz),hi=Math.ceil(3000/binHz);
+    let peak=0,peakBin=lo;
+    for(let i=lo;i<Math.min(hi,fd.length);i++){if(fd[i]>peak){peak=fd[i];peakBin=i;}}
+    decodeFreqLabel.textContent=peak>30?Math.round(peakBin*binHz)+" Hz":"—";
+    // Use a narrow band around the peak (±5 bins) for RMS
+    const band=fd.slice(Math.max(lo,peakBin-5),Math.min(hi,peakBin+6));
+    const rms=band.reduce((s,v)=>s+v*v,0)/band.length;
+    return Math.sqrt(rms);
+  }
+
+  function renderWaveform(td){
+    // Store latest sample
+    const sliceWidth=1;
+    const mid=H/2;
+    wCtx.clearRect(0,0,W,H);
+    wCtx.fillStyle="#0c0e0d";wCtx.fillRect(0,0,W,H);
+    // centre line
+    wCtx.strokeStyle="#28302a";wCtx.lineWidth=1;wCtx.beginPath();wCtx.moveTo(0,mid);wCtx.lineTo(W,mid);wCtx.stroke();
+    // waveform
+    wCtx.strokeStyle=toneOn?"#e8a627":"#485a4b";wCtx.lineWidth=1.5;wCtx.beginPath();
+    for(let i=0;i<td.length;i++){
+      const x=(i/td.length)*W,y=mid+((td[i]-128)/128)*mid*0.9;
+      i===0?wCtx.moveTo(x,y):wCtx.lineTo(x,y);
+    }
+    wCtx.stroke();
+  }
+
+  function renderFFT(fd){
+    fCtx.clearRect(0,0,FW,FH);fCtx.fillStyle="#0c0e0d";fCtx.fillRect(0,0,FW,FH);
+    const binHz=sampleRate/fftSize;
+    const lo=Math.floor(100/binHz),hi=Math.ceil(4000/binHz);
+    const bins=hi-lo;const barW=FW/bins;
+    for(let i=0;i<bins;i++){
+      const v=fd[lo+i]/255;
+      const h=v*FH;
+      const hue=fd[lo+i]>180?"#e8a627":"#28302a";
+      fCtx.fillStyle=hue;
+      fCtx.fillRect(i*barW,FH-h,Math.max(1,barW-1),h);
+    }
+  }
+
+  function commitSymbol(dur){
+    // Adaptive dot estimation: short symbols update dot estimate
+    if(dToneHistory.length>10)dToneHistory.shift();
+    dToneHistory.push(dur);
+    const sorted=[...dToneHistory].sort((a,b)=>a-b);
+    // shortest 40% are likely dots
+    const dotSamples=sorted.slice(0,Math.max(1,Math.floor(sorted.length*0.4)));
+    dotEst=dotSamples.reduce((s,v)=>s+v,0)/dotSamples.length;
+    const sym=dur<dotEst*2?".":"-";
+    currentSyms.push(sym);
+    updateDecodeTape();
+  }
+
+  function commitLetter(){
+    if(!currentSyms.length)return;
+    const code=currentSyms.join("");
+    const letter=MORSE_REV[code]||"?";
+    committed.push({syms:code,letter});
+    currentSyms=[];
+    updateDecodeOutput();
+  }
+
+  function commitWord(){
+    commitLetter();
+    committed.push({syms:" ",letter:" "});
+    updateDecodeOutput();
+  }
+
+  let letterTimeout=null,wordTimeout=null;
+  function clearDecodeTimers(){clearTimeout(letterTimeout);clearTimeout(wordTimeout);}
+
+  function updateDecodeTape(){
+    const tape=committed.map(l=>l.syms===" "?"  ":l.syms+" ").join("")+currentSyms.join("");
+    if(!tape.trim()){decodeTape.innerHTML="— signal tape appears here —";decodeTape.classList.add("dim");}
+    else{decodeTape.textContent=tape;decodeTape.classList.remove("dim");}
+  }
+
+  function updateDecodeOutput(){
+    const txt=committed.map(l=>l.letter).join("");
+    updateDecodeTape();
+    if(!txt.trim()){decodeText.innerHTML="— awaiting signal —";decodeText.classList.add("dim");}
+    else{decodeText.textContent=txt;decodeText.classList.remove("dim");}
+  }
+
+  function loop(){
+    if(!decodeRunning)return;
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+    renderWaveform(timeData);
+    renderFFT(freqData);
+
+    const energy=getEnergy(freqData);
+    peakEnergy=Math.max(peakEnergy*0.995,energy); // slowly decay peak
+    const threshold=(sensitivitySlider.value/100)*peakEnergy;
+    const isTone=energy>Math.max(threshold,8); // minimum floor of 8
+
+    // Update tone bar
+    const pct=Math.min(100,(energy/Math.max(peakEnergy,1))*100);
+    toneBarFill.style.width=pct+"%";
+    toneBarFill.classList.toggle("active",isTone);
+
+    const now=Date.now();
+    if(isTone&&!toneOn){
+      // Tone started
+      toneOn=true;toneStart=now;
+      clearDecodeTimers();
+      setDecodeStatus("tone","Tone detected");
+      setTx(true,"rx");
+    } else if(!isTone&&toneOn){
+      // Tone ended
+      toneOn=false;const dur=now-toneStart;silenceStart=now;
+      if(dur>20)commitSymbol(dur); // debounce very short blips
+      setDecodeStatus("listening","Listening");
+      setTx(false,"rx");
+      // Schedule letter/word commit based on silence duration
+      clearDecodeTimers();
+      letterTimeout=setTimeout(()=>{commitLetter();},Math.max(dotEst*LETTER_GAP_FACTOR,200));
+      wordTimeout=setTimeout(()=>{commitWord();},Math.max(dotEst*WORD_GAP_FACTOR,500));
+    }
+
+    decodeAnimFrame=requestAnimationFrame(loop);
+  }
+
+  loop();
+  // expose commit functions for cleanup
+  return {clearTimers:clearDecodeTimers,commitLetter,commitWord};
+}
+
+let _decodeControls=null;
+
+async function startDecoder(){
+  if(decodeRunning)return;
+  if(!decodeAudioCtx)decodeAudioCtx=new AudioCtx();
+
+  // Reset visual output
+  dToneHistory=[];
+
+  if(decodeMode==="mic"){
+    try{
+      decodeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    }catch(e){setDecodeStatus("","Permission denied — check microphone access");return;}
+    decodeSource=decodeAudioCtx.createMediaStreamSource(decodeStream);
+  } else {
+    if(!decodeAudioBuffer){setDecodeStatus("","Load an audio file first");return;}
+    const src=decodeAudioCtx.createBufferSource();
+    src.buffer=decodeAudioBuffer;src.connect(decodeAudioCtx.destination);
+    decodeSource=src;
+    src.start();
+    src.onended=()=>{stopDecoder();};
+  }
+
+  decodeAnalyser=decodeAudioCtx.createAnalyser();
+  decodeAnalyser.fftSize=2048;
+  decodeAnalyser.smoothingTimeConstant=0.6;
+  decodeSource.connect(decodeAnalyser);
+
+  decodeRunning=true;
+  decodeStartBtn.textContent="■ Stop";decodeStartBtn.classList.remove("primary");decodeStartBtn.classList.add("danger");
+  setDecodeStatus("listening","Listening");
+
+  resizeCanvases();
+  _decodeControls=startDecodeLoop(decodeAnalyser,decodeAudioCtx.sampleRate);
+}
+
+function stopDecoder(){
+  if(!decodeRunning)return;
+  decodeRunning=false;
+  if(decodeAnimFrame)cancelAnimationFrame(decodeAnimFrame);
+  if(decodeStream){decodeStream.getTracks().forEach(t=>t.stop());decodeStream=null;}
+  if(decodeSource){try{decodeSource.disconnect();}catch{}}
+  if(decodeAnalyser){try{decodeAnalyser.disconnect();}catch{}}
+  if(_decodeControls){_decodeControls.clearTimers();_decodeControls=null;}
+  decodeSource=null;decodeAnalyser=null;
+  decodeStartBtn.textContent="▶ Start Listening";decodeStartBtn.classList.add("primary");decodeStartBtn.classList.remove("danger");
+  setDecodeStatus("","Idle");
+  setTx(false,"rx");
+  decodeFreqLabel.textContent="—";
+  toneBarFill.style.width="0%";toneBarFill.classList.remove("active");
+  // Clear canvases
+  [wCtx,fCtx].forEach((c,i)=>{const cv=[waveformCanvas,fftCanvas][i];c.clearRect(0,0,cv.width,cv.height);});
+}
+
+decodeStartBtn.addEventListener("click",()=>decodeRunning?stopDecoder():startDecoder());
+decodeClearBtn.addEventListener("click",()=>{
+  decodeTape.innerHTML="— signal tape appears here —";decodeTape.classList.add("dim");
+  decodeText.innerHTML="— awaiting signal —";decodeText.classList.add("dim");
+  dToneHistory=[];
+  decodeFreqLabel.textContent="—";
+});
+
+// ─── TEST TAB ─────────────────────────────────────────────────────────────────
+let quizWord=QUIZ_WORDS[0],quizCorrect=0,quizTotal=0,quizPlaying=false,quizRevealed=false,quizAbort=null;
+const quizMorseEl=document.getElementById("quizMorse"),quizAnswerEl=document.getElementById("quizAnswer"),quizScoreEl=document.getElementById("quizScore");
+const quizRevBtn=document.getElementById("quizRevealBtn"),quizGotBtn=document.getElementById("quizGotBtn"),quizMissBtn=document.getElementById("quizMissBtn"),quizPlayBtn=document.getElementById("quizPlayBtn");
+
+function renderQuiz(){
+  const m=toMorse(quizWord);quizMorseEl.innerHTML="";
+  m.split("").forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;quizMorseEl.appendChild(sp);});
+  quizAnswerEl.textContent=quizRevealed?quizWord:"?";quizAnswerEl.style.color=quizRevealed?"var(--green)":"var(--muted)";
+  quizRevBtn.style.display=quizRevealed?"none":"";quizGotBtn.style.display=quizRevealed?"":"none";quizMissBtn.style.display=quizRevealed?"":"none";
+  quizScoreEl.innerHTML=`Score: <span>${quizCorrect}/${quizTotal}</span>`;
+}
+function nextQuiz(correct){if(correct!==null){quizCorrect+=correct?1:0;quizTotal++;}quizWord=QUIZ_WORDS[Math.floor(Math.random()*QUIZ_WORDS.length)];quizRevealed=false;renderQuiz();}
+quizPlayBtn.addEventListener("click",async()=>{
+  if(quizPlaying){quizAbort&&quizAbort.abort();return;}
+  quizPlaying=true;quizPlayBtn.textContent="■ Stop";quizPlayBtn.classList.remove("primary");setTx(true);
+  const ctrl=new AbortController();quizAbort=ctrl;const m=toMorse(quizWord);
+  const spans=quizMorseEl.querySelectorAll("span");
+  await playMorse(m,wpm,i=>{spans.forEach(s=>s.classList.remove("sym-active"));if(spans[i])spans[i].classList.add("sym-active");},ctrl.signal);
+  spans.forEach(s=>s.classList.remove("sym-active"));
+  quizPlaying=false;quizPlayBtn.textContent="▶ Play";quizPlayBtn.classList.add("primary");setTx(false);
+});
+quizRevBtn.addEventListener("click",()=>{quizRevealed=true;renderQuiz();});
+quizGotBtn.addEventListener("click",()=>nextQuiz(true));quizMissBtn.addEventListener("click",()=>nextQuiz(false));
+document.getElementById("quizSkipBtn").addEventListener("click",()=>nextQuiz(null));
+
+// ─── LEARN CHART ──────────────────────────────────────────────────────────────
+const learnGrid=document.getElementById("learnGrid");let playingChar=null;
+Object.entries(MORSE).forEach(([char,code])=>{
+  const card=document.createElement("div");card.className="learn-card";
+  card.innerHTML=`<div class="learn-char">${char}</div><div class="learn-code">${code}</div>`;
+  card.addEventListener("click",async()=>{
+    if(playingChar)return;playingChar=char;card.classList.add("playing");setTx(true);
+    await playMorse(code+" ",Math.max(wpm,15),null,null);
+    card.classList.remove("playing");setTx(false);playingChar=null;
+  });
+  learnGrid.appendChild(card);
+});
+
+// ─── PRACTICE WORDS ───────────────────────────────────────────────────────────
+const practiceWordsEl=document.getElementById("practiceWords");
+PRACTICE_WORDS.forEach(word=>{
+  const el=document.createElement("div");el.className="practice-word";el.textContent=word;
+  el.addEventListener("click",async()=>{
+    if(playingChar)return;playingChar=word;setTx(true);
+    await playMorse(toMorse(word),Math.max(wpm,12),null,null);
+    setTx(false);playingChar=null;
+  });
+  practiceWordsEl.appendChild(el);
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderQuiz();renderKey();
+</script>
+</body>
+</html>
